@@ -91,6 +91,7 @@ const pt: Strings = {
     postToClub: 'Postar também num clube', none: 'Nenhum',
     smokeTime: 'Tempo de fumada', lightUp: 'Acendi', lightUpHint: 'Inicia o cronômetro. Anote enquanto fuma; tudo é salvo automaticamente.',
     putOut: 'Apaguei', minutes: 'Minutos (pode editar)', inProgress: 'Check-in em andamento', discard: 'Descartar check-in',
+    finish: 'Encerrar registro', draftSaved: 'Rascunho salvo · {{time}}',
     editing: 'Editando check-in',
     discardTitle: 'Descartar este check-in?', discardBody: 'Tudo o que você anotou até agora será perdido.',
     openTitle: 'Você tem um check-in aberto', openBody: 'Retomar, ou descartar e começar outro?', resume: 'Retomar', startNew: 'Começar novo',

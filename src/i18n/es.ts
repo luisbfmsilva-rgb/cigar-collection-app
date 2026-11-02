@@ -90,6 +90,7 @@ const es: Strings = {
     postToClub: 'Publicar también en un club', none: 'Ninguno',
     smokeTime: 'Tiempo de fumada', lightUp: 'Lo encendí', lightUpHint: 'Inicia el cronómetro. Anota mientras fumas; todo se guarda solo.',
     putOut: 'Lo apagué', minutes: 'Minutos (puedes editar)', inProgress: 'Check-in en curso', discard: 'Descartar check-in',
+    finish: 'Cerrar registro', draftSaved: 'Borrador guardado · {{time}}',
     editing: 'Editando check-in',
     discardTitle: '¿Descartar este check-in?', discardBody: 'Se perderá todo lo que anotaste.',
     openTitle: 'Tienes un check-in abierto', openBody: '¿Retomarlo o descartarlo y empezar otro?', resume: 'Retomar', startNew: 'Empezar nuevo',

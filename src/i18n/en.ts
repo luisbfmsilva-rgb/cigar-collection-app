@@ -88,6 +88,7 @@ const en = {
     postToClub: 'Also post to a club', none: 'None',
     smokeTime: 'Smoking time', lightUp: 'I lit it', lightUpHint: 'Starts the timer. Add notes as you smoke; everything is saved as you go.',
     putOut: 'Put it out', minutes: 'Minutes (you can edit)', inProgress: 'Check-in in progress', discard: 'Discard check-in',
+    finish: 'Finish check-in', draftSaved: 'Draft saved · {{time}}',
     editing: 'Editing check-in',
     discardTitle: 'Discard this check-in?', discardBody: 'Everything you noted so far will be lost.',
     openTitle: 'You have a check-in open', openBody: 'Resume it, or discard it and start a new one?', resume: 'Resume', startNew: 'Start new',

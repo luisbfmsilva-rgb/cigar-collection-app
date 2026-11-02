@@ -15,7 +15,7 @@ import { errorMessage, useAsync } from '@/lib/useAsync';
 export default function NewCheckin() {
   const { t } = useI18n();
   const router = useRouter();
-  const { draft, update, reset } = useCheckinDraft();
+  const { draft, update, reset, savedAt } = useCheckinDraft();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const clubs = useAsync(() => myClubs().then((r) => r.filter((m) => m.status === 'active')), []);
@@ -90,7 +90,10 @@ export default function NewCheckin() {
     setError(null);
     try {
       const end = Date.now();
-      const duration = draft.duration ?? (draft.startedAt ? minutesBetween(draft.startedAt, draft.endedAt ?? end) : null);
+      // Finishing the record also stops the timer, if it is still running.
+      const duration = running && draft.startedAt ? minutesBetween(draft.startedAt, end)
+        : draft.duration ?? (draft.startedAt ? minutesBetween(draft.startedAt, draft.endedAt ?? end) : null);
+      if (running) update({ endedAt: end, duration });
       const input = {
         cigarId: draft.cigar!.id, rating: draft.rating ?? scoreToRating(total!), note: draft.note,
         venueId: draft.venue?.id ?? null, eventTitle: draft.eventTitle, atHome: draft.atHome, visibility: draft.visibility,
@@ -119,8 +122,13 @@ export default function NewCheckin() {
   const placeLabel = draft.atHome ? t('checkin.atHome') : draft.venue?.name ?? null;
 
   return (
-    <Screen keyboard footer={<Button label={busy ? t('checkin.saving') : t('checkin.save')} onPress={save} loading={busy} style={{ flex: 1 }} />}>
+    <Screen keyboard footer={<Button label={busy ? t('checkin.saving') : draft.editingId ? t('checkin.save') : t('checkin.finish')} onPress={save} loading={busy} style={{ flex: 1 }} />}>
       <View style={{ gap: space.lg }}>
+        {!draft.editingId && savedAt ? (
+          <Text style={[type.caption, { textAlign: 'center', fontSize: 11 }]} accessibilityLiveRegion="polite">
+            {t('checkin.draftSaved', { time: new Date(savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}
+          </Text>
+        ) : null}
         <Row>
           <View style={{ flex: 1 }}>
             {draft.editingId ? <Text style={[type.caption, { color: colors.accent, fontFamily: fonts.bold }]}>{t('checkin.editing')}</Text> : null}

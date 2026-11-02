@@ -11,6 +11,9 @@ import { prefs } from '@/lib/prefs';
 import { colors, radius, space, type } from '@/lib/theme';
 import { errorMessage } from '@/lib/useAsync';
 
+/** Google and Facebook sign-in stay hidden until they are set up in Supabase and in the stores. */
+const SOCIAL_LOGIN = false;
+
 export default function SignIn() {
   const { t } = useI18n();
   const router = useRouter();
@@ -59,9 +62,11 @@ export default function SignIn() {
         ) : Platform.OS !== 'android' ? (
           <Button label={t('auth.continueApple')} icon="logo-apple" variant="secondary" loading={busy === 'apple'} onPress={() => oauth('apple')} />
         ) : null}
+        {SOCIAL_LOGIN ? (<>
         <Button label={t('auth.continueGoogle')} icon="logo-google" variant="secondary" loading={busy === 'google'} onPress={() => oauth('google')} />
         <Button label={t('auth.continueFacebook')} icon="logo-facebook" variant="secondary" loading={busy === 'facebook'} onPress={() => oauth('facebook')} />
         <Text style={[type.caption, { textAlign: 'center' }]}>{t('auth.or')}</Text>
+        </>) : null}
         <Button label={t('auth.continueEmail')} icon="mail-outline" onPress={() => router.push('/email-auth')} />
         <ErrorText message={error} />
         <Text style={[type.caption, { textAlign: 'center' }]}>{t('auth.terms')}</Text>

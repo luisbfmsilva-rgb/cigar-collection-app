@@ -56,6 +56,8 @@ type Ctx = {
   draft: CheckinDraft;
   update: (patch: Partial<CheckinDraft>) => void;
   reset: (start?: Partial<CheckinDraft>) => void;
+  /** When the draft was last written to the phone (ms), for the "draft saved" hint. */
+  savedAt: number | null;
 };
 
 const DraftContext = createContext<Ctx | null>(null);
@@ -63,9 +65,10 @@ const DraftContext = createContext<Ctx | null>(null);
 /** Keeps the check-in being written while the user moves between its sub-screens (place, music, review…). */
 export function CheckinDraftProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState<CheckinDraft>(load);
+  const [savedAt, setSavedAt] = useState<number | null>(null);
   useEffect(() => {
     try {
-      if (draft.cigar) localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+      if (draft.cigar) { localStorage.setItem(STORAGE_KEY, JSON.stringify(draft)); setSavedAt(Date.now()); }
       else localStorage.removeItem(STORAGE_KEY);
     } catch {
       // storage full or unavailable: the draft just stays in memory
@@ -73,7 +76,7 @@ export function CheckinDraftProvider({ children }: { children: ReactNode }) {
   }, [draft]);
   const update = useCallback((patch: Partial<CheckinDraft>) => setDraft((d) => ({ ...d, ...patch })), []);
   const reset = useCallback((start?: Partial<CheckinDraft>) => setDraft({ ...empty(), ...start }), []);
-  const value = useMemo(() => ({ draft, update, reset }), [draft, update, reset]);
+  const value = useMemo(() => ({ draft, update, reset, savedAt }), [draft, update, reset, savedAt]);
   return <DraftContext.Provider value={value}>{children}</DraftContext.Provider>;
 }
 
