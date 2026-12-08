@@ -161,6 +161,17 @@ export type BandReading = {
 };
 
 /** Sends a photo (base64) of a cigar band to the AI and gets back what it read plus the closest catalog cigars. */
+export type MyPlan = {
+  plan: 'free' | 'pro'; ai_limit: number; ai_used: number; resets_at: string;
+  max_humidors: number | null; can_create_clubs: boolean; via_subscription: boolean;
+};
+
+/** Current plan and AI quota of the signed-in user. */
+export async function myPlan() {
+  const rows = must(await supabase.rpc('my_plan')) as MyPlan[];
+  return rows[0];
+}
+
 export async function identifyBand(image: string, mime = 'image/jpeg') {
   const { data, error } = await supabase.functions.invoke('identify-band', { body: { image, mime } });
   if (error) {

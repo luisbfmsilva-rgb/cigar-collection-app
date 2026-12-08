@@ -89,6 +89,19 @@ supabase functions deploy identify-band
 
 Limite padrão: 40 leituras por usuário a cada 24 h (`BAND_DAILY_LIMIT`). Cada foto confirmada pelo usuário fica no bucket privado `band-photos` e em `band_scans`, formando a base de treino.
 
+### Assinatura Pro (Google Play + RevenueCat)
+
+Planos: **Grátis** = 5 leituras de IA por mês, 1 umidor, sem criar clubes. **Pro** = 100 leituras por mês, umidores ilimitados, clubes. Código de barras é ilimitado para todos. Fabricantes, criadores verificados e admins já têm tudo pelo tipo de conta. Os números ficam na tabela `plan_limits` (dá para mudar no SQL Editor sem novo build).
+
+1. SQL Editor: rode `supabase/migrations/20261208000001_subscriptions.sql`.
+2. Funções: `supabase functions deploy identify-band --project-ref <ref> --use-api` e `supabase functions deploy revenuecat-webhook --no-verify-jwt --project-ref <ref> --use-api`.
+3. Segredo do webhook: `supabase secrets set REVENUECAT_WEBHOOK_AUTH=<valor longo e aleatório>`.
+4. Play Console: crie a assinatura (ex.: `longash_pro`) com dois planos base, mensal e anual, depois de enviar um build para uma faixa de teste.
+5. RevenueCat: projeto Android ligado ao Play (conta de serviço), entitlement `pro`, offering com os pacotes mensal e anual. Em Integrações > Webhooks, coloque a URL da função `revenuecat-webhook` e o mesmo valor do passo 3 em "Authorization header value".
+6. Build: defina `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` (chave pública do SDK Android do RevenueCat, começa com `goog_`) no EAS (`eas env:create`) e gere um build novo. O app usa o id do usuário do Supabase como id no RevenueCat.
+
+Sem a chave no build, o app funciona normalmente e a tela de planos mostra "Assinaturas em breve".
+
 ### 5. Virar administrador
 
 Depois de criar sua conta no app, rode no SQL Editor:

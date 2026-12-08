@@ -39,6 +39,12 @@ Deno.serve(async (req) => {
     const { count } = await db.from('band_scans').select('id', { count: 'exact', head: true }).gte('created_at', since);
     if ((count ?? 0) >= DAILY_LIMIT) return json({ error: 'DAILY_LIMIT' }, 429);
 
+    // Monthly quota by plan (free / pro). Barcode scans never reach this function.
+    const { data: plan } = await db.rpc('my_plan').single<{ plan: string; ai_limit: number; ai_used: number; resets_at: string }>();
+    if (plan && plan.ai_used >= plan.ai_limit) {
+      return json({ error: 'QUOTA', plan: plan.plan, limit: plan.ai_limit, used: plan.ai_used, resets_at: plan.resets_at }, 429);
+    }
+
     const { image, mime = 'image/jpeg' } = await req.json();
     if (typeof image !== 'string' || image.length < 1000 || image.length > 9_000_000) return json({ error: 'BAD_IMAGE' }, 400);
 

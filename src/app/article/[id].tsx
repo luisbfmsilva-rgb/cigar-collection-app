@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Linking, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import { Button, ErrorText, Loading, Pill, Row, Screen } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { deleteArticle, getArticle, getCigar, isBrandManager } from '@/lib/api';
@@ -51,7 +51,6 @@ export default function ArticleScreen() {
         <Text style={type.caption}>{timeAgo(a.created_at, t)}</Text>
         <Text style={[type.body, { lineHeight: 23 }]}>{a.body}</Text>
         {d.cigar ? <Button label={cigarTitle(d.cigar)} icon="leaf-outline" variant="secondary" onPress={() => router.push(`/cigar/${d.cigar!.id}`)} /> : null}
-        {a.link_url ? <Button label={t('article.openLink')} icon="open-outline" variant="ghost" onPress={() => Linking.openURL(a.link_url!)} /> : null}
         {canManage ? (
           <Row style={{ marginTop: space.lg }}>
             <Button label={t('article.edit')} variant="secondary" small style={{ flex: 1 }}

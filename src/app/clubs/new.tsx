@@ -34,7 +34,9 @@ export default function NewClub() {
       const id = await createClub({ name, description, city, country: me.country, privacy, avatarUri: avatar });
       router.replace(`/clubs/${id}`);
     } catch (e) {
-      setError(errorMessage(e));
+      const m = errorMessage(e);
+      if (m.includes('PLAN_LIMIT')) { setError(t('plan.limitReached')); router.push('/paywall'); }
+      else setError(m);
     } finally {
       setBusy(false);
     }

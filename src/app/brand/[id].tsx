@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { ArticleCard } from '@/components/ArticleCard';
 import { CigarRow } from '@/components/CigarRow';
 import { PersonRow } from '@/components/PersonRow';
@@ -46,7 +46,6 @@ export default function BrandScreen() {
       <View style={{ gap: space.md }}>
         <Text style={type.overline}>{countryName(b.country, locale) ?? ''}</Text>
         <Text style={[type.display, { fontSize: 28 }]} accessibilityRole="header">{b.name}</Text>
-        {b.website ? <Text style={[type.caption, { color: colors.accent }]} onPress={() => Linking.openURL(b.website!)}>{b.website}</Text> : null}
         {(officials.data ?? []).map(({ user }) => (
           <PersonRow key={user.id} p={user} onPress={() => router.push(`/user/${user.username}`)} right={<Pill label={t('brand.official')} tone="accent" />} />
         ))}

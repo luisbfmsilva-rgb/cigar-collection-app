@@ -46,7 +46,9 @@ export default function HumidorForm() {
       else await createHumidor(data);
       router.back();
     } catch (e) {
-      setError(errorMessage(e));
+      const m = errorMessage(e);
+      if (m.includes('PLAN_LIMIT')) { setError(t('plan.limitReached')); router.push('/paywall'); }
+      else setError(m);
     } finally {
       setBusy(false);
     }

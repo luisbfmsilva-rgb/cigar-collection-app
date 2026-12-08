@@ -2,7 +2,7 @@ import { CameraView, scanFromURLAsync, useCameraPermissions } from 'expo-camera'
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CigarRow } from '@/components/CigarRow';
 import { Button, Chip, ErrorText, Field, IconButton } from '@/components/ui';
@@ -78,6 +78,14 @@ export default function Scan() {
     open(cigar);
   }
 
+  /** The monthly AI quota is used up: offer the plans. */
+  function askUpgrade() {
+    Alert.alert(t('plan.quotaTitle'), t('plan.quotaBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('plan.seePlans'), onPress: () => router.push('/paywall') },
+    ]);
+  }
+
   async function shoot() {
     if (!camera.current || working) return;
     setWorking(true);
@@ -88,7 +96,8 @@ export default function Scan() {
       await identify(pic.base64, pic.uri);
     } catch (e) {
       const m = errorMessage(e);
-      setError(m.includes('DAILY_LIMIT') ? t('scan.limit') : m);
+      if (m.includes('QUOTA')) askUpgrade();
+      else setError(m.includes('DAILY_LIMIT') ? t('scan.limit') : m);
     } finally {
       setWorking(false);
     }
@@ -133,7 +142,8 @@ export default function Scan() {
       await identify(asset.base64, asset.uri);
     } catch (e) {
       const m = errorMessage(e);
-      setError(m.includes('DAILY_LIMIT') ? t('scan.limit') : m);
+      if (m.includes('QUOTA')) askUpgrade();
+      else setError(m.includes('DAILY_LIMIT') ? t('scan.limit') : m);
     } finally {
       setWorking(false);
     }

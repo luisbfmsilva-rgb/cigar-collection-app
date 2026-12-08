@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
 import { registerForPush } from '@/lib/push';
+import { startPurchases, stopPurchases } from '@/lib/purchases';
 import { Logo } from '@/components/Logo';
 import { setupNotifications } from '@/lib/boveda';
 
@@ -75,7 +76,7 @@ function RootNavigator() {
 
   // Push notifications: register this device, and open the post when a notification is tapped.
   useEffect(() => {
-    if (profile?.id) registerForPush(profile.id);
+    if (profile?.id) { registerForPush(profile.id); startPurchases(profile.id); } else stopPurchases();
   }, [profile?.id]);
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener((r) => {
@@ -159,6 +160,7 @@ function RootNavigator() {
         <Stack.Screen name="creator/apply" options={{ title: '' }} />
         <Stack.Screen name="creator/link" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="settings" options={{ title: '' }} />
+        <Stack.Screen name="paywall" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="report" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="admin" options={{ title: '' }} />
         <Stack.Screen name="people" options={{ title: '' }} />

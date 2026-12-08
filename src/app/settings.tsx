@@ -5,7 +5,7 @@ import { LanguagePicker } from '@/components/LanguagePicker';
 import { PersonRow } from '@/components/PersonRow';
 import { Button, Icon, IconName, Screen, SectionTitle } from '@/components/ui';
 import { useI18n } from '@/i18n';
-import { deleteMyAccount, myBlocks, setBlock, updateProfile } from '@/lib/api';
+import { deleteMyAccount, myBlocks, myPlan, setBlock, updateProfile } from '@/lib/api';
 import { useAuth, useMe } from '@/lib/auth';
 import { colors, fonts, space, type } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
@@ -21,6 +21,7 @@ export default function Settings() {
   const me = useMe();
   const { signOut, refreshProfile } = useAuth();
   const blocked = useAsync(() => myBlocks(), []);
+  const plan = useAsync(() => myPlan(), [], { refetchOnFocus: true });
 
   function confirmDelete() {
     Alert.alert(t('settings.deleteAccount'), t('settings.deleteConfirm'), [
@@ -40,6 +41,11 @@ export default function Settings() {
         <SectionTitle title={t('notify.title')} />
         <ToggleRow label={t('notify.friends')} value={me.notify_friends} onChange={(v) => updateProfile({ notify_friends: v }).then(refreshProfile).catch(() => {})} />
         <ToggleRow label={t('notify.creators')} value={me.notify_creators} onChange={(v) => updateProfile({ notify_creators: v }).then(refreshProfile).catch(() => {})} />
+
+        <SectionTitle title={t('plan.title')} />
+        <Item icon="diamond-outline"
+          label={plan.data ? `${plan.data.plan === 'pro' ? t('plan.pro') : t('plan.free')} · ${t('plan.aiUsed', { used: plan.data.ai_used, limit: plan.data.ai_limit })}` : t('plan.title')}
+          onPress={() => router.push('/paywall')} />
 
         <SectionTitle title={t('account.title')} />
         <Item icon="id-card-outline" label={`${t('account.title')}: ${t(`account.types.${me.account_type}`)}`} onPress={() => router.push('/account')} />
@@ -66,7 +72,7 @@ export default function Settings() {
         <Item icon="trash-outline" label={t('settings.deleteAccount')} onPress={confirmDelete} danger />
 
         <Text style={[type.caption, { textAlign: 'center', marginTop: space.xl }]}>
-          {t('settings.version', { v: Constants.expoConfig?.version ?? '1.0.0' })} · build 2026-11-02a · @{me.username}
+          {t('settings.version', { v: Constants.expoConfig?.version ?? '1.0.0' })} · build 2026-12-08a · @{me.username}
         </Text>
       </View>
     </Screen>
