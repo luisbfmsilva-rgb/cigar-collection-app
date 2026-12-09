@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Alert, Pressable, Text, View } from 'react-native';
+import { ExpandableText } from '@/components/PostCard';
 import { Avatar, Icon, Pill } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { timeAgo } from '@/lib/format';
@@ -27,7 +28,7 @@ export function SuperPostCard({ post: p, mine, onDelete }: { post: SuperPost; mi
       {p.photo_path ? <Image source={{ uri: publicUrl('checkin-photos', p.photo_path) }} style={{ width: '100%', height: 160 }} contentFit="cover" /> : null}
       <View style={{ padding: space.md, gap: space.sm }}>
         <Row2><Icon name="star" size={14} color={colors.gold} /><Text style={[type.overline, { color: colors.gold }]}>{t('super.title')}</Text></Row2>
-        <Text style={type.body} numberOfLines={6}>{p.body}</Text>
+        <ExpandableText text={p.body} lines={6} />
         {mine ? (
           <Pressable onPress={() => Alert.alert(t('common.delete'), undefined, [{ text: t('common.cancel'), style: 'cancel' }, { text: t('common.delete'), style: 'destructive', onPress: onDelete }])}>
             <Text style={[type.caption, { color: colors.textMuted }]}>{t('common.delete')}</Text>

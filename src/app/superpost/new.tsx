@@ -46,7 +46,7 @@ export default function NewSuperPost() {
         <Text style={type.display} accessibilityRole="header">{t('super.title')}</Text>
         <Text style={type.body}>{t('super.explain')}</Text>
         {!status.data?.allowed ? <Pill label={t('super.notAllowed')} tone="warning" /> : status.data?.used ? <Pill label={t('super.used')} tone="warning" /> : null}
-        <Field label={t('super.body')} value={body} onChangeText={setBody} multiline maxLength={500} />
+        <Field label={t('super.body')} value={body} onChangeText={setBody} multiline maxLength={5000} />
         {photo ? <Image source={{ uri: photo.uri }} style={{ width: '100%', height: 180, borderRadius: radius.md }} contentFit="cover" /> : null}
         <Button label={photo ? t('common.change') : t('super.addPhoto')} variant="secondary" onPress={pick} />
         <ErrorText message={error} />

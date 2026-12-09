@@ -139,6 +139,11 @@ const es: Strings = {
     source: 'Boveda recomienda cambiar los paquetes cada 3 meses (unos 6 meses en el de 320 g). Cámbialo antes si está duro.',
     notifTitle: 'Hora de cambiar la Boveda', notifBody: '{{name}}: el paquete de {{size}} g debe cambiarse.',
   },
+  post: {
+    new: 'Nueva publicación', publish: 'Publicar', explain: 'Comparte una foto, un pensamiento o un enlace de video con la comunidad. Hasta 3 publicaciones al día.',
+    placeholder: '¿Qué estás pensando?', camera: 'Cámara', gallery: 'Galería', videoLink: 'Enlace de video (YouTube o Vimeo)', videoInvalid: 'Solo se aceptan enlaces de YouTube o Vimeo.',
+    limit: 'Alcanzaste el límite de 3 publicaciones de hoy. Vuelve mañana.', seeMore: 'Ver más', seeLess: 'Ver menos', watchVideo: 'Ver video', watchOn: 'Ver en {{site}}',
+  },
   super: {
     title: 'Super Post', maker: 'Fabricante', influencer: 'Influencer', publish: 'Publicar Super Post', body: '¿Qué quieres compartir hoy?',
     explain: 'Un post destacado por día. Quienes te siguen lo ven arriba en su feed y reciben una notificación.',

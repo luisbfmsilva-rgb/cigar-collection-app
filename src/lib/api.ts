@@ -572,7 +572,8 @@ export async function clubMembers(clubId: string) {
 }
 
 export type ClubPostRow = {
-  id: string; club_id: string; user_id: string; body: string | null; checkin_id: string | null; pinned: boolean;
+  id: string; club_id: string | null; user_id: string; body: string | null; checkin_id: string | null; pinned: boolean;
+  photo_path: string | null; video_url: string | null;
   toast_count: number; comment_count: number; created_at: string;
   author: Pick<Profile, 'username' | 'display_name' | 'avatar_url'>;
 };
@@ -970,4 +971,40 @@ export async function createSuperPost(input: { body: string; photoUri?: string; 
 
 export async function deleteSuperPost(id: string) {
   must(await supabase.from('super_posts').delete().eq('id', id));
+}
+
+// ---------------------------------------------------------------------------
+// Open posts: anyone can post text + photo + YouTube/Vimeo link (3 a day). Stored in club_posts with club_id null.
+// ---------------------------------------------------------------------------
+
+const OPEN_POST_SELECT = '*, author:profiles!club_posts_user_id_fkey(username, display_name, avatar_url)';
+
+export async function openPosts(scope: 'following' | 'global', before?: string) {
+  let q = supabase.from('club_posts').select(OPEN_POST_SELECT).is('club_id', null).order('created_at', { ascending: false }).limit(20);
+  if (before) q = q.lt('created_at', before);
+  if (scope === 'following') {
+    const me = await uid();
+    const follows = must(await supabase.from('follows').select('followee_id').eq('follower_id', me)) as { followee_id: string }[];
+    q = q.in('user_id', [me, ...follows.map((f) => f.followee_id)]);
+  }
+  return must(await q) as unknown as ClubPostRow[];
+}
+
+export async function userOpenPosts(userId: string) {
+  return must(await supabase.from('club_posts').select(OPEN_POST_SELECT).is('club_id', null).eq('user_id', userId)
+    .order('created_at', { ascending: false }).limit(30)) as unknown as ClubPostRow[];
+}
+
+export async function getOpenPost(id: string) {
+  return must(await supabase.from('club_posts').select(OPEN_POST_SELECT).eq('id', id).is('club_id', null).maybeSingle()) as unknown as ClubPostRow | null;
+}
+
+export async function createOpenPost(input: { body: string; photoUri?: string; mime?: string; videoUrl?: string }) {
+  const me = await uid();
+  const photo_path = input.photoUri ? await uploadImage('checkin-photos', input.photoUri, input.mime) : null;
+  const body = input.body.trim();
+  const { error } = await supabase.from('club_posts').insert({
+    user_id: me, body: body || null, photo_path, video_url: input.videoUrl?.trim() || null,
+  });
+  if (error) throw new Error(error.message.includes('POST_LIMIT_DAY') ? 'POST_LIMIT_DAY' : error.message);
 }

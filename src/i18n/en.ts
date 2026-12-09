@@ -137,6 +137,11 @@ const en = {
     source: "Boveda recommends replacing packs about every 3 months (about 6 months for the 320 g pack). Replace sooner if a pack feels hard.",
     notifTitle: 'Time to replace your Boveda', notifBody: '{{name}}: the {{size}} g pack is due for replacement.',
   },
+  post: {
+    new: 'New post', publish: 'Post', explain: 'Share a photo, a thought or a video link with the community. Up to 3 posts a day.',
+    placeholder: "What's on your mind?", camera: 'Camera', gallery: 'Gallery', videoLink: 'Video link (YouTube or Vimeo)', videoInvalid: 'Only YouTube or Vimeo links are accepted.',
+    limit: "You've reached today's limit of 3 posts. Come back tomorrow.", seeMore: 'See more', seeLess: 'See less', watchVideo: 'Watch video', watchOn: 'Watch on {{site}}',
+  },
   super: {
     title: 'Super Post', maker: 'Maker', influencer: 'Influencer', publish: 'Publish Super Post', body: 'What do you want to share today?',
     explain: 'One highlighted post per day. Everyone who follows you sees it at the top of their feed and gets a notification.',

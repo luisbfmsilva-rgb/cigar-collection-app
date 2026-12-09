@@ -7,7 +7,8 @@ import { Logo } from '@/components/Logo';
 import { CheckinCard } from '@/components/CheckinCard';
 import { Empty, ErrorText, Icon, IconButton, Loading, Segmented } from '@/components/ui';
 import { useI18n } from '@/i18n';
-import { deleteSuperPost, featuredArticles, feed, feedSuperPosts } from '@/lib/api';
+import { type ClubPostRow, deleteSuperPost, featuredArticles, feed, feedSuperPosts, openPosts } from '@/lib/api';
+import { PostCard } from '@/components/PostCard';
 import { useAuth } from '@/lib/auth';
 import { SuperPostCard } from '@/components/SuperPostCard';
 import { useCheckinDraft } from '@/lib/checkinDraft';
@@ -18,18 +19,27 @@ import { useAsync } from '@/lib/useAsync';
 
 type Scope = 'following' | 'global';
 
+type FeedItem = { kind: 'checkin'; row: CheckinFeedRow } | { kind: 'post'; row: ClubPostRow };
+
+/** Check-ins and open posts in one list, newest first. */
+function mergeFeed(c: CheckinFeedRow[], p: ClubPostRow[]): FeedItem[] {
+  const all: FeedItem[] = [...c.map((row) => ({ kind: 'checkin' as const, row })), ...p.map((row) => ({ kind: 'post' as const, row }))];
+  return all.sort((a, b) => b.row.created_at.localeCompare(a.row.created_at));
+}
+
 export default function FeedScreen() {
   const { t } = useI18n();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { draft } = useCheckinDraft();
   const [scope, setScope] = useState<Scope>('following');
-  const [more, setMore] = useState<CheckinFeedRow[]>([]);
+  const [more, setMore] = useState<FeedItem[]>([]);
   const [end, setEnd] = useState(false);
-  const { data, loading, error, reload } = useAsync(() => {
+  const { data, loading, error, reload } = useAsync(async () => {
     setMore([]);
     setEnd(false);
-    return feed({ kind: scope });
+    const [c, p] = await Promise.all([feed({ kind: scope }), openPosts(scope === 'global' ? 'global' : 'following').catch(() => [] as ClubPostRow[])]);
+    return mergeFeed(c, p);
   }, [scope]);
 
   const articles = useAsync(() => featuredArticles(), []);
@@ -41,8 +51,12 @@ export default function FeedScreen() {
 
   const loadMore = useCallback(async () => {
     if (end || !rows.length) return;
-    const last = rows[rows.length - 1];
-    const next = await feed({ kind: scope }, last.created_at).catch(() => []);
+    const last = rows[rows.length - 1].row.created_at;
+    const [c, p] = await Promise.all([
+      feed({ kind: scope }, last).catch(() => []),
+      openPosts(scope === 'global' ? 'global' : 'following', last).catch(() => [] as ClubPostRow[]),
+    ]);
+    const next = mergeFeed(c, p);
     if (!next.length) setEnd(true);
     else setMore((m) => [...m, ...next]);
   }, [end, rows, scope]);
@@ -52,6 +66,7 @@ export default function FeedScreen() {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xl, paddingTop: space.md }}>
         <Logo size={26} />
         <View style={{ flexDirection: 'row', gap: space.sm }}>
+          <IconButton icon="create-outline" label={t('post.new')} onPress={() => router.push('/post/new')} filled />
           {canSuper ? <IconButton icon="star-outline" label={t('super.title')} onPress={() => router.push('/superpost/new')} filled /> : null}
           <IconButton icon="people-outline" label={t('clubs.title')} onPress={() => router.push('/clubs')} filled />
           <IconButton icon="search-outline" label={t('common.search')} onPress={() => router.push('/people')} filled />
@@ -78,9 +93,11 @@ export default function FeedScreen() {
       {loading && !data ? <Loading /> : (
         <FlatList
           data={rows}
-          keyExtractor={(r) => r.id}
+          keyExtractor={(r) => `${r.kind}-${r.row.id}`}
           contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: space.xxl, gap: space.md }}
-          renderItem={({ item }) => <CheckinCard row={item} onChanged={reload} />}
+          renderItem={({ item }) => item.kind === 'post'
+            ? <PostCard post={item.row} mine={item.row.user_id === profile?.id} onChanged={reload} />
+            : <CheckinCard row={item.row} onChanged={reload} />}
           refreshControl={<RefreshControl refreshing={false} onRefresh={() => { reload(); articles.reload(); }} tintColor={colors.accent} />}
           onEndReached={loadMore}
           onEndReachedThreshold={0.5}

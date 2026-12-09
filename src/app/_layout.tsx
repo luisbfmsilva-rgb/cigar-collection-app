@@ -139,6 +139,8 @@ function RootNavigator() {
         <Stack.Screen name="brand/[id]" options={{ title: '' }} />
         <Stack.Screen name="brand/article" options={{ title: '' }} />
         <Stack.Screen name="superpost/new" options={{ title: '', presentation: 'modal' }} />
+        <Stack.Screen name="post/new" options={{ title: '', presentation: 'modal' }} />
+        <Stack.Screen name="post/[id]" options={{ title: '' }} />
         <Stack.Screen name="brand/badge-new" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="brand/award" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="article/[id]" options={{ title: '' }} />
