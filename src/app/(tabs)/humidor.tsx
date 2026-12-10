@@ -1,13 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CigarRow } from '@/components/CigarRow';
 import { Button, Card, Chip, Empty, IconButton, Loading, Pill, Row, Screen, Segmented } from '@/components/ui';
 import { useI18n } from '@/i18n';
+import { humidorValue, restDaysLeft } from '@/lib/humidorMath';
+import { shareCsv } from '@/lib/humidorCsv';
+import { syncReadyReminders } from '@/lib/reminders';
 import { bovedaPacks, humidorItems, myHumidors, myWishlist, readings } from '@/lib/api';
 import { coverage, daysLeft, scheduleBovedaReminders } from '@/lib/boveda';
-import { cigarTitle, daysSince, storedFor, timeAgo } from '@/lib/format';
+import { cigarTitle, storedFor, timeAgo } from '@/lib/format';
 import { colors, fonts, radius, space, type } from '@/lib/theme';
 import type { Humidor, HumidorItem } from '@/lib/types';
 import { useAsync } from '@/lib/useAsync';
@@ -58,7 +61,7 @@ export default function HumidorTab() {
 }
 
 function HumidorBody({ humidor, tab, setTab, onReload }: { humidor: Humidor; tab: Tab; setTab: (t: Tab) => void; onReload: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const items = useAsync(() => humidorItems(humidor.id), [humidor.id]);
   const last = useAsync(() => readings(humidor.id, 1), [humidor.id]);
@@ -72,6 +75,21 @@ function HumidorBody({ humidor, tab, setTab, onReload }: { humidor: Humidor; tab
   useEffect(() => {
     if (packs.data) scheduleBovedaReminders(packs.data, t('boveda.notifTitle'), (p) => t('boveda.notifBody', { name: humidor.name, size: p.size_g }));
   }, [packs.data, humidor.name, t]);
+  const value = humidorValue(items.data ?? []);
+  const [showValue, setShowValue] = useState(false);
+  useEffect(() => {
+    if (items.data) syncReadyReminders(t).catch(() => {});
+  }, [items.data, t]);
+  const money = (n: number) => n.toLocaleString(locale === 'pt' ? 'pt-BR' : locale === 'es' ? 'es-ES' : 'en-US', { style: 'currency', currency: 'USD' });
+
+  function exportCsv() {
+    const run = (kind: 'stock' | 'movements') => shareCsv(humidor, kind).catch(() => Alert.alert(t('common.error'), t('stock.exportFailed')));
+    Alert.alert(t('stock.export'), undefined, [
+      { text: t('stock.exportStock'), onPress: () => run('stock') },
+      { text: t('stock.exportMovements'), onPress: () => run('movements') },
+      { text: t('common.cancel'), style: 'cancel' },
+    ]);
+  }
   const outOfRange = reading?.rh != null && (reading.rh < humidor.target_rh_min || reading.rh > humidor.target_rh_max);
 
   return (
@@ -97,6 +115,19 @@ function HumidorBody({ humidor, tab, setTab, onReload }: { humidor: Humidor; tab
           <Text style={[type.caption, { fontSize: 11 }]}>{t('humidor.sensorSoon')}</Text>
         </Card>
 
+        <Card style={{ gap: 4 }}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <View style={{ flex: 1 }}>
+              <Text style={type.caption}>{t('stock.value')}</Text>
+              <Text style={{ fontFamily: fonts.bold, fontSize: 24, color: colors.text }} accessibilityLiveRegion="polite">
+                {showValue ? money(value.total) : t('stock.hidden')}
+              </Text>
+            </View>
+            <IconButton icon={showValue ? 'eye-off-outline' : 'eye-outline'} label={showValue ? t('stock.hide') : t('stock.show')} filled onPress={() => setShowValue((v) => !v)} />
+          </Row>
+          {showValue && value.unpriced > 0 ? <Text style={[type.caption, { fontSize: 11 }]}>{t('stock.unpriced', { n: value.unpriced })}</Text> : null}
+        </Card>
+
         <Pressable onPress={() => router.push({ pathname: '/humidor/boveda', params: { id: humidor.id } })} accessibilityRole="button">
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
             <View style={{ flex: 1, gap: 2 }}>
@@ -114,6 +145,11 @@ function HumidorBody({ humidor, tab, setTab, onReload }: { humidor: Humidor; tab
         {tab === 'stock' ? (
           <>
             <Button label={t('humidor.addCigar')} icon="add" variant="secondary" small onPress={() => router.push({ pathname: '/humidor/add', params: { humidorId: humidor.id } })} />
+            <Row gap={space.sm}>
+              <Button label={t('stock.newMovement')} icon="swap-vertical-outline" variant="secondary" small style={{ flex: 1 }}
+                onPress={() => router.push({ pathname: '/humidor/movement', params: { humidorId: humidor.id } })} />
+              <Button label={t('stock.export')} icon="download-outline" variant="secondary" small style={{ flex: 1 }} onPress={exportCsv} />
+            </Row>
             {(items.data ?? []).map((i) => <StockRow key={i.id} item={i} />)}
             {(items.data ?? []).length === 0 && !items.loading ? <Empty text={t('humidor.empty')} /> : null}
           </>
@@ -131,8 +167,8 @@ function HumidorBody({ humidor, tab, setTab, onReload }: { humidor: Humidor; tab
 function StockRow({ item }: { item: HumidorItem }) {
   const { t } = useI18n();
   const router = useRouter();
-  const age = daysSince(item.acquired_on);
-  const ready = age >= item.rest_days;
+  const left = restDaysLeft(item);
+  const ready = left <= 0;
   const name = item.cigar ? cigarTitle({ brand_name: item.cigar.brand?.name, line: item.cigar.line }) : '—';
   return (
     <Pressable onPress={() => router.push({ pathname: '/humidor/item', params: { id: item.id } })} accessibilityRole="button"
@@ -141,7 +177,7 @@ function StockRow({ item }: { item: HumidorItem }) {
         <Text style={[type.label, { fontFamily: fonts.bold, fontSize: 15 }]} numberOfLines={1}>{name}</Text>
         <Text style={type.caption}>{[item.cigar?.vitola, t('humidor.storedFor', { time: storedFor(item.acquired_on, t) })].filter(Boolean).join(' · ')}</Text>
       </View>
-      <Pill label={ready ? t('humidor.ready') : t('humidor.restingDays', { days: item.rest_days - age })} tone={ready ? 'success' : 'warning'} />
+      <Pill label={ready ? t('humidor.ready') : t('humidor.restingDays', { days: left })} tone={ready ? 'success' : 'warning'} />
       <Text style={{ fontFamily: fonts.bold, fontSize: 18, color: colors.text, minWidth: 40, textAlign: 'right' }}>×{item.quantity}</Text>
     </Pressable>
   );

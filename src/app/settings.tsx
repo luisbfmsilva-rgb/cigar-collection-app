@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Alert, Linking, Pressable, Switch, Text, View } from 'react-native';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { PersonRow } from '@/components/PersonRow';
@@ -7,6 +8,7 @@ import { Button, Icon, IconName, Screen, SectionTitle } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { deleteMyAccount, myBlocks, myPlan, setBlock, updateProfile } from '@/lib/api';
 import { useAuth, useMe } from '@/lib/auth';
+import { reminderEnabled, setReminderEnabled, syncReadyReminders } from '@/lib/reminders';
 import { colors, fonts, space, type } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 
@@ -17,6 +19,8 @@ const LEGAL = {
 
 export default function Settings() {
   const { t } = useI18n();
+  const [readyOn, setReadyOn] = useState(() => reminderEnabled('ready'));
+  const [smokingOn, setSmokingOn] = useState(() => reminderEnabled('smoking'));
   const router = useRouter();
   const me = useMe();
   const { signOut, refreshProfile } = useAuth();
@@ -40,6 +44,8 @@ export default function Settings() {
 
         <SectionTitle title={t('notify.title')} />
         <ToggleRow label={t('notify.friends')} value={me.notify_friends} onChange={(v) => updateProfile({ notify_friends: v }).then(refreshProfile).catch(() => {})} />
+        <ToggleRow label={t('notify.ready')} value={readyOn} onChange={(v) => { setReminderEnabled('ready', v); setReadyOn(v); syncReadyReminders(t).catch(() => {}); }} />
+        <ToggleRow label={t('notify.smoking')} value={smokingOn} onChange={(v) => { setReminderEnabled('smoking', v); setSmokingOn(v); }} />
         <ToggleRow label={t('notify.creators')} value={me.notify_creators} onChange={(v) => updateProfile({ notify_creators: v }).then(refreshProfile).catch(() => {})} />
 
         <SectionTitle title={t('plan.title')} />
@@ -72,7 +78,7 @@ export default function Settings() {
         <Item icon="trash-outline" label={t('settings.deleteAccount')} onPress={confirmDelete} danger />
 
         <Text style={[type.caption, { textAlign: 'center', marginTop: space.xl }]}>
-          {t('settings.version', { v: Constants.expoConfig?.version ?? '1.0.0' })} · build 2026-12-09a · @{me.username}
+          {t('settings.version', { v: Constants.expoConfig?.version ?? '1.0.0' })} · build 2026-12-10a · @{me.username}
         </Text>
       </View>
     </Screen>

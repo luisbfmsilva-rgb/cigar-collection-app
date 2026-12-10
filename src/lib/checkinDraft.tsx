@@ -20,7 +20,17 @@ export type CheckinDraft = {
   duration: number | null;
   flavors: FlavorPick[];
   clubId: string | null;
-  humidorItemId: string | null;
+  /**
+   * Where the cigar came from: not answered yet, the tobacconist's humidor (stock is not tracked), or one of the user's own
+   * humidors (one unit leaves its stock when the check-in is saved).
+   */
+  stock: { kind: 'unset' | 'shop' | 'humidor'; humidorId: string | null; itemId: string | null };
+  /** Cold draw ("fumada a frio"): resistance and a note; the aromas go in `flavors` with third = 4. */
+  coldFlow: 'tight' | 'ideal' | 'loose' | null;
+  coldNote: string;
+  /** Preset code (see lib/smokeOptions) or whatever the user typed. */
+  cutType: string;
+  lightMethod: string;
   /** When the cigar was lit / put out (ms since epoch). Duration is filled from these but stays editable. */
   startedAt: number | null;
   endedAt: number | null;
@@ -33,7 +43,8 @@ export type CheckinDraft = {
 const empty = (): CheckinDraft => ({
   cigar: null, rating: null, note: '', photos: [], venue: null, eventTitle: '', atHome: false, pairings: [],
   music: null, visibility: 'public', scores: {}, strength: null, body: null, duration: null, flavors: [],
-  clubId: null, humidorItemId: null, startedAt: null, endedAt: null, editingId: null, keptPhotos: 0,
+  clubId: null, stock: { kind: 'unset', humidorId: null, itemId: null }, coldFlow: null, coldNote: '', cutType: '', lightMethod: '',
+  startedAt: null, endedAt: null, editingId: null, keptPhotos: 0,
 });
 
 const STORAGE_KEY = 'longash.checkin.draft.v1';

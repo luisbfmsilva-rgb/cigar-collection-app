@@ -29,7 +29,7 @@ export default function PickCigar() {
 
 
   function choose(c: Pick<Cigar, 'id' | 'brand_name' | 'line' | 'vitola' | 'wrapper_shade'>) {
-    update({ cigar: c });
+    update({ cigar: c, stock: { kind: 'unset', humidorId: null, itemId: null } });
     router.replace('/checkin/new');
   }
 

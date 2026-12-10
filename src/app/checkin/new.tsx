@@ -3,11 +3,15 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { OptionPicker } from '@/components/OptionPicker';
+import { StockChoice, StockSourceModal } from '@/components/StockSourceModal';
 import { Button, Card, Chip, ErrorText, Field, Icon, IconName, Pill, RatingInput, Row, Screen, Segmented } from '@/components/ui';
 import { useI18n } from '@/i18n';
-import { createCheckin, humidorItemsForCigar, myClubs, updateCheckin } from '@/lib/api';
+import { createCheckin, humidorStockForCigar, myClubs, updateCheckin } from '@/lib/api';
 import { minutesBetween, reviewTotal, useCheckinDraft } from '@/lib/checkinDraft';
 import { cigarTitle, scoreToRating } from '@/lib/format';
+import { startSmokingReminders, stopSmokingReminders } from '@/lib/reminders';
+import { CUTS, LIGHTS } from '@/lib/smokeOptions';
 import { colors, fonts, radius, space, TOUCH, type } from '@/lib/theme';
 import type { Visibility } from '@/lib/types';
 import { errorMessage, useAsync } from '@/lib/useAsync';
@@ -19,7 +23,8 @@ export default function NewCheckin() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const clubs = useAsync(() => myClubs().then((r) => r.filter((m) => m.status === 'active')), []);
-  const fromHumidor = useAsync(() => (draft.cigar ? humidorItemsForCigar(draft.cigar.id) : Promise.resolve([])), [draft.cigar?.id]);
+  const holders = useAsync(() => (draft.cigar ? humidorStockForCigar(draft.cigar.id) : Promise.resolve([])), [draft.cigar?.id]);
+  const [askStock, setAskStock] = useState(false);
 
   if (!draft.cigar) {
     return (
@@ -33,16 +38,19 @@ export default function NewCheckin() {
   const running = draft.startedAt != null && draft.endedAt == null;
 
   function lightUp() {
-    update({ startedAt: Date.now(), endedAt: null });
+    const now = Date.now();
+    update({ startedAt: now, endedAt: null });
+    startSmokingReminders(cigarTitle(draft.cigar!), now, t);
   }
   function putOut() {
     const end = Date.now();
     update({ endedAt: end, duration: minutesBetween(draft.startedAt ?? end, end) });
+    stopSmokingReminders();
   }
   function discard() {
     Alert.alert(t('checkin.discardTitle'), t('checkin.discardBody'), [
       { text: t('common.cancel'), style: 'cancel' },
-      { text: t('checkin.discard'), style: 'destructive', onPress: () => { reset(); router.dismissAll(); } },
+      { text: t('checkin.discard'), style: 'destructive', onPress: () => { stopSmokingReminders(); reset(); router.dismissAll(); } },
     ]);
   }
 
@@ -81,11 +89,20 @@ export default function NewCheckin() {
     update({ photos: [p, ...photos] });
   }
 
-  async function save() {
+  /** New check-ins of a cigar that is also in one of the user's humidors ask where it came from before saving. */
+  function save() {
     if (!draft.rating && total == null) {
       setError(t('checkin.rateFirst'));
       return;
     }
+    if (!draft.editingId && draft.stock.kind === 'unset' && (holders.data ?? []).length > 0) {
+      setAskStock(true);
+      return;
+    }
+    return doSave(draft.stock);
+  }
+
+  async function doSave(stock: typeof draft.stock) {
     setBusy(true);
     setError(null);
     try {
@@ -99,7 +116,9 @@ export default function NewCheckin() {
         venueId: draft.venue?.id ?? null, eventTitle: draft.eventTitle, atHome: draft.atHome, visibility: draft.visibility,
         music: draft.music, pairings: draft.pairings, photos: draft.photos, scores: total != null ? draft.scores : null,
         strength: draft.strength, body: draft.body, duration, flavors: draft.flavors,
-        clubId: draft.clubId, humidorItemId: draft.humidorItemId,
+        clubId: draft.clubId,
+        stock: !draft.editingId && stock.kind === 'humidor' ? { humidorId: stock.humidorId, itemId: stock.itemId } : null,
+        coldFlow: draft.coldFlow, coldNote: draft.coldNote, cutType: draft.cutType, lightMethod: draft.lightMethod,
       };
       let id: string;
       if (draft.editingId) {
@@ -108,6 +127,7 @@ export default function NewCheckin() {
       } else {
         id = await createCheckin(input);
       }
+      stopSmokingReminders();
       reset();
       router.dismissAll();
       router.push(`/checkin/${id}`);
@@ -140,6 +160,12 @@ export default function NewCheckin() {
 
         <SmokeTimer running={running} startedAt={draft.startedAt} endedAt={draft.endedAt} duration={draft.duration}
           onStart={lightUp} onStop={putOut} onDuration={(duration) => update({ duration })} />
+
+        <Card style={{ gap: space.md }}>
+          <Row><Icon name="cut-outline" size={20} color={colors.accent} /><Text style={type.label}>{t('taste.cutLight')}</Text></Row>
+          <OptionPicker title={t('taste.cut')} options={CUTS} value={draft.cutType} onChange={(cutType) => update({ cutType })} />
+          <OptionPicker title={t('taste.light')} options={LIGHTS} value={draft.lightMethod} onChange={(lightMethod) => update({ lightMethod })} />
+        </Card>
 
         <View style={{ gap: space.xs }}>
           <Text style={[type.overline, { textAlign: 'center' }]}>{t('checkin.yourRating')}</Text>
@@ -181,7 +207,7 @@ export default function NewCheckin() {
           <Row><Icon name="wine-outline" size={20} color={colors.accent} /><Text style={type.label}>{t('checkin.pairing')}</Text></Row>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {draft.pairings.map((p, i) => (
-              <Chip key={`${p.name}-${i}`} label={p.name} icon="close" onPress={() => update({ pairings: draft.pairings.filter((_, j) => j !== i) })} />
+              <Chip key={`${p.name}-${i}`} label={thirdsLabel(p.name, p.thirds, t.list('taste.thirdsShort'))} icon="close" onPress={() => update({ pairings: draft.pairings.filter((_, j) => j !== i) })} />
             ))}
             <Chip label={t('checkin.addPairing')} onPress={() => router.push('/checkin/pairing')} />
           </View>
@@ -213,21 +239,23 @@ export default function NewCheckin() {
           </View>
         ) : null}
 
-        {(fromHumidor.data ?? []).length > 0 ? (
-          <View style={{ gap: space.sm }}>
-            <Text style={type.label}>{t('checkin.fromHumidor')}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              <Chip label={t('checkin.none')} selected={!draft.humidorItemId} onPress={() => update({ humidorItemId: null })} />
-              {fromHumidor.data!.map((h) => <Chip key={h.id} label={`${h.humidor.name} (${h.quantity})`} selected={draft.humidorItemId === h.id} onPress={() => update({ humidorItemId: h.id })} />)}
-            </View>
-          </View>
-        ) : null}
-
         <ErrorText message={error} />
         <Button label={t('checkin.discard')} variant="ghost" small onPress={discard} />
       </View>
+      <StockSourceModal visible={askStock} humidors={holders.data ?? []} onCancel={() => setAskStock(false)}
+        onConfirm={(c: StockChoice) => {
+          setAskStock(false);
+          const stock = c.kind === 'humidor' ? { kind: 'humidor' as const, humidorId: c.humidorId, itemId: null } : { kind: 'shop' as const, humidorId: null, itemId: null };
+          update({ stock });
+          doSave(stock);
+        }} />
     </Screen>
   );
+}
+
+function thirdsLabel(name: string, thirds: number[] | undefined, short: string[]) {
+  const t = (thirds ?? []).map((n) => short[n]).filter(Boolean);
+  return t.length ? `${name} · ${t.join(' + ')}` : name;
 }
 
 function SmokeTimer({ running, startedAt, endedAt, duration, onStart, onStop, onDuration }: {

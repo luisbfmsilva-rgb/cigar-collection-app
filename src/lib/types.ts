@@ -78,7 +78,8 @@ export type Venue = {
   lng: number | null;
 };
 
-export type Pairing = { kind: PairingKind; name: string };
+/** `thirds`: which thirds of the cigar the drink went with (1–3); empty = not said. */
+export type Pairing = { kind: PairingKind; name: string; thirds?: number[] };
 
 export type Music = {
   source: MusicSource;
@@ -173,10 +174,25 @@ export type HumidorItem = {
   cigar_id: string;
   quantity: number;
   acquired_on: string;
+  /** Day the rest ("estabilização") clock last started: the purchase day, or the latest entry movement. */
+  rest_started_on: string;
   rest_days: number;
   price_each: number | null;
   notes: string | null;
   cigar: { id: string; line: string; vitola: string | null; brand: { name: string } | null } | null;
+};
+
+export type HumidorMovement = {
+  id: string;
+  item_id: string;
+  humidor_id: string;
+  kind: 'in' | 'out';
+  quantity: number;
+  moved_on: string;
+  reason: string | null;
+  source: 'initial' | 'manual' | 'checkin';
+  checkin_id: string | null;
+  created_at: string;
 };
 
 export type Reading = { id: string; rh: number | null; temp_c: number | null; source: 'manual' | 'sensor'; recorded_at: string };

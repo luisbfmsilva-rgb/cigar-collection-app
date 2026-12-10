@@ -2,7 +2,7 @@ import { supabase } from './supabase';
 import type {
   AccountApplication, AccountType, Brand, BrandArticle, BrandBadge, BrandBadgeAward, BrandFan, CigarPatch, CigarSuggestion,
   Badge, BovedaPack, SuperPost, CheckinFeedRow, Cigar, Club, ClubRole, CreatorLink, FlavorFamily, FlavorNote, FlavorPick, Humidor,
-  HumidorItem, LinkKind, MemberStatus, Music, Pairing, Profile, Reading, Strength, Venue, VenueKind, Visibility,
+  HumidorItem, HumidorMovement, LinkKind, MemberStatus, Music, Pairing, Profile, Reading, Strength, Venue, VenueKind, Visibility,
 } from './types';
 
 function must<T>(res: { data: T | null; error: { message: string } | null }): T {
@@ -328,8 +328,19 @@ export type CheckinDraftInput = {
   visibility: Visibility; music: Music | null; pairings: Pairing[]; photos: { uri: string; mime?: string }[];
   scores: Partial<Record<'appearance' | 'draw' | 'burn' | 'flavor' | 'aroma' | 'overall', number>> | null;
   strength: number | null; body: number | null; duration: number | null; flavors: FlavorPick[];
-  clubId: string | null; humidorItemId: string | null;
+  clubId: string | null;
+  /** Where the cigar came from. Only a humidor of the user's own takes a unit out of stock. */
+  stock: { humidorId: string | null; itemId: string | null } | null;
+  coldFlow: string | null; coldNote: string; cutType: string; lightMethod: string;
 };
+
+const tasteColumns = (d: CheckinDraftInput) => ({
+  cold_draw_flow: d.coldFlow, cold_draw_note: d.coldNote.trim() || null,
+  cut_type: d.cutType.trim() || null, light_method: d.lightMethod.trim() || null,
+});
+
+const pairingRows = (id: string, pairings: Pairing[]) =>
+  pairings.map((p) => ({ checkin_id: id, kind: p.kind, name: p.name, thirds: (p.thirds ?? []).filter((n) => n >= 1 && n <= 3) }));
 
 export async function createCheckin(d: CheckinDraftInput) {
   const me = await uid();
@@ -343,13 +354,11 @@ export async function createCheckin(d: CheckinDraftInput) {
     music_artwork_url: d.music?.artworkUrl ?? null, music_preview_url: d.music?.previewUrl ?? null, music_url: d.music?.url ?? null,
     score_appearance: full ? s!.appearance : null, score_draw: full ? s!.draw : null, score_burn: full ? s!.burn : null,
     score_flavor: full ? s!.flavor : null, score_aroma: full ? s!.aroma : null, score_overall: full ? s!.overall : null,
-    strength: d.strength, body: d.body, duration_min: d.duration,
+    strength: d.strength, body: d.body, duration_min: d.duration, ...tasteColumns(d),
   }).select('id').single()) as { id: string };
 
   const id = row.id;
-  if (d.pairings.length) {
-    must(await supabase.from('checkin_pairings').insert(d.pairings.map((p) => ({ checkin_id: id, kind: p.kind, name: p.name }))));
-  }
+  if (d.pairings.length) must(await supabase.from('checkin_pairings').insert(pairingRows(id, d.pairings)));
   if (d.flavors.length) {
     must(await supabase.from('checkin_flavors').insert(d.flavors.map((f) => ({ checkin_id: id, ...f }))));
   }
@@ -361,12 +370,7 @@ export async function createCheckin(d: CheckinDraftInput) {
   if (d.clubId) {
     must(await supabase.from('club_posts').insert({ club_id: d.clubId, user_id: me, checkin_id: id }));
   }
-  if (d.humidorItemId) {
-    const item = must(await supabase.from('humidor_items').select('quantity').eq('id', d.humidorItemId).maybeSingle()) as { quantity: number } | null;
-    if (item && item.quantity > 0) {
-      must(await supabase.from('humidor_items').update({ quantity: item.quantity - 1 }).eq('id', d.humidorItemId));
-    }
-  }
+  if (d.stock) await smokeFromHumidor(d.stock, d.cigarId, id);
   return id;
 }
 
@@ -375,7 +379,7 @@ export async function checkinToDraft(id: string) {
   const c = must(await supabase.from('checkins').select('*').eq('id', id).single()) as Record<string, any>;
   const [cigar, pairings, flavors, photos] = await Promise.all([
     supabase.from('cigar_list').select('id, brand_name, line, vitola, wrapper_shade').eq('id', c.cigar_id).single(),
-    supabase.from('checkin_pairings').select('kind, name').eq('checkin_id', id),
+    supabase.from('checkin_pairings').select('kind, name, thirds').eq('checkin_id', id),
     supabase.from('checkin_flavors').select('third, note, intensity').eq('checkin_id', id),
     supabase.from('checkin_photos').select('path').eq('checkin_id', id),
   ]);
@@ -399,7 +403,9 @@ export async function checkinToDraft(id: string) {
       appearance: c.score_appearance, draw: c.score_draw, burn: c.score_burn, flavor: c.score_flavor, aroma: c.score_aroma, overall: c.score_overall,
     } : {},
     strength: c.strength as number | null, body: c.body as number | null, duration: c.duration_min as number | null,
-    photos: [] as { uri: string; mime?: string }[], clubId: null, humidorItemId: null, startedAt: null, endedAt: null,
+    photos: [] as { uri: string; mime?: string }[], clubId: null, stock: { kind: 'shop' as const, humidorId: null as string | null, itemId: null as string | null }, startedAt: null, endedAt: null,
+    coldFlow: (c.cold_draw_flow ?? null) as 'tight' | 'ideal' | 'loose' | null, coldNote: (c.cold_draw_note ?? '') as string,
+    cutType: (c.cut_type ?? '') as string, lightMethod: (c.light_method ?? '') as string,
   };
 }
 
@@ -414,10 +420,10 @@ export async function updateCheckin(id: string, d: CheckinDraftInput, keptPhotos
     music_artwork_url: d.music?.artworkUrl ?? null, music_preview_url: d.music?.previewUrl ?? null, music_url: d.music?.url ?? null,
     score_appearance: full ? s!.appearance : null, score_draw: full ? s!.draw : null, score_burn: full ? s!.burn : null,
     score_flavor: full ? s!.flavor : null, score_aroma: full ? s!.aroma : null, score_overall: full ? s!.overall : null,
-    strength: d.strength, body: d.body, duration_min: d.duration,
+    strength: d.strength, body: d.body, duration_min: d.duration, ...tasteColumns(d),
   }).eq('id', id));
   must(await supabase.from('checkin_pairings').delete().eq('checkin_id', id));
-  if (d.pairings.length) must(await supabase.from('checkin_pairings').insert(d.pairings.map((p) => ({ checkin_id: id, kind: p.kind, name: p.name }))));
+  if (d.pairings.length) must(await supabase.from('checkin_pairings').insert(pairingRows(id, d.pairings)));
   must(await supabase.from('checkin_flavors').delete().eq('checkin_id', id));
   if (d.flavors.length) must(await supabase.from('checkin_flavors').insert(d.flavors.map((f) => ({ checkin_id: id, ...f }))));
   for (let i = 0; i < Math.min(5 - keptPhotos, d.photos.length); i++) {
@@ -451,6 +457,21 @@ export async function feed(scope: FeedScope, before?: string) {
 
 export async function getCheckin(id: string) {
   return must(await supabase.from('checkin_feed').select('*').eq('id', id).maybeSingle()) as CheckinFeedRow | null;
+}
+
+/** Tasting details that are not in the feed view: pairings by third, cold draw, cut and lighting. */
+export async function checkinExtras(id: string) {
+  const [c, p] = await Promise.all([
+    supabase.from('checkins').select('cold_draw_flow, cold_draw_note, cut_type, light_method').eq('id', id).maybeSingle(),
+    supabase.from('checkin_pairings').select('kind, name, thirds').eq('checkin_id', id),
+  ]);
+  return {
+    coldFlow: (must(c) as { cold_draw_flow: string | null } | null)?.cold_draw_flow ?? null,
+    coldNote: (must(c) as { cold_draw_note: string | null } | null)?.cold_draw_note ?? null,
+    cutType: (must(c) as { cut_type: string | null } | null)?.cut_type ?? null,
+    lightMethod: (must(c) as { light_method: string | null } | null)?.light_method ?? null,
+    pairings: must(p) as Pairing[],
+  };
 }
 
 export async function checkinFlavors(id: string) {
@@ -639,18 +660,90 @@ export async function deleteHumidor(id: string) {
   must(await supabase.from('humidors').delete().eq('id', id));
 }
 
-export async function humidorItems(humidorId: string) {
-  return must(await supabase.from('humidor_items')
+export async function humidorItems(humidorId: string, includeEmpty = false) {
+  let q = supabase.from('humidor_items')
     .select('*, cigar:cigars(id, line, vitola, brand:brands(name))')
-    .eq('humidor_id', humidorId).gt('quantity', 0).order('acquired_on')) as unknown as HumidorItem[];
+    .eq('humidor_id', humidorId).order('acquired_on');
+  if (!includeEmpty) q = q.gt('quantity', 0);
+  return must(await q) as unknown as HumidorItem[];
 }
+
+/** Everything about a humidor for the CSV export: each lot with the full cigar specification. */
+export async function humidorExportRows(humidorId: string) {
+  return must(await supabase.from('humidor_items')
+    .select('*, cigar:cigars(line, vitola, shape, length_in, ring_gauge, wrapper, wrapper_shade, binder, filler, country, factory, strength, barcodes, brand:brands(name))')
+    .eq('humidor_id', humidorId).order('acquired_on')) as unknown as ExportLot[];
+}
+
+/** Every lot the user still has, across all humidors, for the "ready to smoke" reminders. */
+export async function readyLots() {
+  const me = await uid();
+  return must(await supabase.from('humidor_items')
+    .select('id, quantity, rest_days, rest_started_on, acquired_on, humidor_id, humidor:humidors!inner(name, user_id), cigar:cigars(line, brand:brands(name))')
+    .eq('humidor.user_id', me).gt('quantity', 0)) as unknown as {
+      id: string; quantity: number; rest_days: number; rest_started_on: string; acquired_on: string; humidor_id: string;
+      humidor: { name: string }; cigar: { line: string; brand: { name: string } | null } | null;
+    }[];
+}
+
+export type ExportLot = HumidorItem & {
+  cigar: {
+    line: string; vitola: string | null; shape: string | null; length_in: number | null; ring_gauge: number | null; wrapper: string | null;
+    wrapper_shade: string | null; binder: string | null; filler: string | null; country: string | null; factory: string | null;
+    strength: string | null; barcodes: string[] | null; brand: { name: string } | null;
+  } | null;
+};
 
 export async function addHumidorItem(input: { humidor_id: string; cigar_id: string; quantity: number; acquired_on: string; rest_days: number; price_each: number | null; notes: string | null }) {
   must(await supabase.from('humidor_items').insert(input));
 }
 
-export async function updateHumidorItem(id: string, patch: { quantity?: number; rest_days?: number; notes?: string | null; price_each?: number | null }) {
+/** The quantity of a lot only changes through stock movements; everything else about the lot can be edited here. */
+export async function updateHumidorItem(id: string, patch: { acquired_on?: string; rest_days?: number; notes?: string | null; price_each?: number | null }) {
   must(await supabase.from('humidor_items').update(patch).eq('id', id));
+}
+
+/** Movements of one lot, newest first. */
+export async function humidorMovements(itemId: string, limit = 30) {
+  return must(await supabase.from('humidor_movements').select('*').eq('item_id', itemId)
+    .order('moved_on', { ascending: false }).order('created_at', { ascending: false }).limit(limit)) as HumidorMovement[];
+}
+
+export async function humidorMovementsAll(humidorId: string) {
+  return must(await supabase.from('humidor_movements')
+    .select('*, item:humidor_items(cigar:cigars(line, brand:brands(name)))')
+    .eq('humidor_id', humidorId).order('moved_on').order('created_at')) as unknown as (HumidorMovement & { item: { cigar: { line: string; brand: { name: string } | null } | null } | null })[];
+}
+
+export async function getMovement(id: string) {
+  return must(await supabase.from('humidor_movements').select('*').eq('id', id).single()) as HumidorMovement;
+}
+
+export type MovementInput = { item_id: string; kind: 'in' | 'out'; quantity: number; moved_on: string; reason: string | null };
+
+export async function addMovement(input: MovementInput) {
+  must(await supabase.from('humidor_movements').insert({ ...input, source: 'manual' }));
+}
+
+export async function updateMovement(id: string, patch: Partial<Pick<MovementInput, 'kind' | 'quantity' | 'moved_on' | 'reason'>>) {
+  must(await supabase.from('humidor_movements').update(patch).eq('id', id));
+}
+
+export async function deleteMovement(id: string) {
+  must(await supabase.from('humidor_movements').delete().eq('id', id));
+}
+
+/** One unit leaves a lot because it was smoked in a check-in. Silent when the lot has nothing left. */
+async function smokeFromHumidor(source: { humidorId: string | null; itemId: string | null }, cigarId: string, checkinId: string) {
+  let itemId = source.itemId;
+  if (!itemId && source.humidorId) {
+    const lot = must(await supabase.from('humidor_items').select('id')
+      .eq('humidor_id', source.humidorId).eq('cigar_id', cigarId).gt('quantity', 0).order('acquired_on').limit(1)) as { id: string }[];
+    itemId = lot[0]?.id ?? null;
+  }
+  if (!itemId) return;
+  const res = await supabase.from('humidor_movements').insert({ item_id: itemId, kind: 'out', quantity: 1, source: 'checkin', checkin_id: checkinId });
+  if (res.error && !res.error.message.includes('NEGATIVE_STOCK')) throw new Error(res.error.message);
 }
 
 export async function deleteHumidorItem(id: string) {
@@ -682,11 +775,18 @@ export async function deleteBovedaPack(id: string) {
   must(await supabase.from('humidor_boveda').delete().eq('id', id));
 }
 
-/** Humidor items holding a given cigar (for "smoke one from the humidor"). */
-export async function humidorItemsForCigar(cigarId: string) {
+/** The user's humidors that hold a given cigar, with how many are left (for "this cigar was in…" at check-in). */
+export async function humidorStockForCigar(cigarId: string) {
   const me = await uid();
-  return must(await supabase.from('humidor_items').select('id, quantity, humidor:humidors!inner(name, user_id)')
-    .eq('cigar_id', cigarId).eq('humidor.user_id', me).gt('quantity', 0)) as unknown as { id: string; quantity: number; humidor: { name: string } }[];
+  const rows = must(await supabase.from('humidor_items').select('id, quantity, humidor_id, humidor:humidors!inner(name, user_id)')
+    .eq('cigar_id', cigarId).eq('humidor.user_id', me).gt('quantity', 0)) as unknown as { id: string; quantity: number; humidor_id: string; humidor: { name: string } }[];
+  const byHumidor = new Map<string, { humidorId: string; name: string; quantity: number }>();
+  for (const r of rows) {
+    const cur = byHumidor.get(r.humidor_id);
+    if (cur) cur.quantity += r.quantity;
+    else byHumidor.set(r.humidor_id, { humidorId: r.humidor_id, name: r.humidor.name, quantity: r.quantity });
+  }
+  return [...byHumidor.values()];
 }
 
 // ---------------------------------------------------------------------------

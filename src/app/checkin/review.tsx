@@ -59,8 +59,23 @@ export default function FullReview() {
         <SectionTitle title={t('review.flavors')} />
         <Segmented<string>
           value={String(third)} onChange={(v) => setThird(Number(v))}
-          options={[1, 2, 3, 0].map((n) => ({ value: String(n), label: thirds[n] ?? String(n) }))}
+          options={[4, 1, 2, 3, 0].map((n) => ({ value: String(n), label: thirds[n] ?? String(n) }))}
         />
+        {third === 4 ? (
+          <Card style={{ gap: space.md }}>
+            <Text style={type.heading}>{t('taste.coldTitle')}</Text>
+            <Text style={type.caption}>{t('taste.coldHint')}</Text>
+            <View style={{ gap: 6 }}>
+              <Text style={type.label}>{t('taste.coldFlowLabel')}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {(['tight', 'ideal', 'loose'] as const).map((f) => (
+                  <Chip key={f} label={t(`taste.coldFlow.${f}`)} selected={draft.coldFlow === f} onPress={() => update({ coldFlow: draft.coldFlow === f ? null : f })} />
+                ))}
+              </View>
+            </View>
+            <Field label={t('taste.coldNote')} value={draft.coldNote} onChangeText={(coldNote) => update({ coldNote })} multiline maxLength={300} />
+          </Card>
+        ) : null}
         {ref ? (
           <FlavorWheel families={ref.families} activeFamilies={activeFamilies} selected={family} onSelect={setFamily} size={230} />
         ) : null}

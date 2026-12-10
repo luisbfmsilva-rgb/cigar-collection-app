@@ -4,11 +4,12 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import { CheckinCard } from '@/components/CheckinCard';
 import { Avatar, Bar, Card, Chip, ErrorText, Field, IconButton, Loading, Row, Screen, SectionTitle } from '@/components/ui';
 import { localized, useI18n } from '@/i18n';
-import { addComment, checkinFlavors, comments, deleteComment, getCheckin } from '@/lib/api';
+import { addComment, checkinExtras, checkinFlavors, comments, deleteComment, getCheckin } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { SCORE_MAX } from '@/lib/checkinDraft';
 import { useFlavors } from '@/lib/flavors';
 import { timeAgo } from '@/lib/format';
+import { CUTS, LIGHTS, optionLabel } from '@/lib/smokeOptions';
 import { publicUrl } from '@/lib/supabase';
 import { colors, fonts, space, type } from '@/lib/theme';
 import { errorMessage, useAsync } from '@/lib/useAsync';
@@ -23,6 +24,7 @@ export default function CheckinDetail() {
   const ref = useFlavors();
   const row = useAsync(() => getCheckin(id), [id]);
   const picks = useAsync(() => checkinFlavors(id), [id]);
+  const extras = useAsync(() => checkinExtras(id), [id]);
   const thread = useAsync(() => comments('checkin', id), [id]);
   const [body, setBody] = useState('');
   const [sending, setSending] = useState(false);
@@ -33,8 +35,34 @@ export default function CheckinDetail() {
   if (!c) return <Screen><ErrorText message={row.error ?? t('common.error')} /></Screen>;
 
   const thirds = t.list('review.thirds');
-  const byThird = [1, 2, 3, 0].map((n) => ({ n, notes: (picks.data ?? []).filter((p) => p.third === n) })).filter((x) => x.notes.length);
+  const byThird = [4, 1, 2, 3, 0].map((n) => ({ n, notes: (picks.data ?? []).filter((p) => p.third === n) })).filter((x) => x.notes.length);
   const scores = { appearance: c.score_appearance, draw: c.score_draw, burn: c.score_burn, flavor: c.score_flavor, aroma: c.score_aroma, overall: c.score_overall };
+
+  function extrasCard(x: Awaited<ReturnType<typeof checkinExtras>> | undefined) {
+    if (!x) return null;
+    const short = t.list('taste.thirdsShort');
+    const cut = optionLabel(CUTS, x.cutType, locale);
+    const light = optionLabel(LIGHTS, x.lightMethod, locale);
+    const byThirds = x.pairings.filter((p) => (p.thirds ?? []).length > 0);
+    if (!cut && !light && !x.coldFlow && !x.coldNote && byThirds.length === 0) return null;
+    return (
+      <Card style={{ gap: 6 }}>
+        {cut ? <Text style={type.body}><Text style={{ fontFamily: fonts.bold }}>{t('taste.cut')}: </Text>{cut}</Text> : null}
+        {light ? <Text style={type.body}><Text style={{ fontFamily: fonts.bold }}>{t('taste.light')}: </Text>{light}</Text> : null}
+        {x.coldFlow || x.coldNote ? (
+          <Text style={type.body}>
+            <Text style={{ fontFamily: fonts.bold }}>{t('taste.coldTitle')}: </Text>
+            {[x.coldFlow ? t(`taste.coldFlow.${x.coldFlow}`) : null, x.coldNote].filter(Boolean).join(' · ')}
+          </Text>
+        ) : null}
+        {byThirds.map((p, i) => (
+          <Text key={`${p.name}-${i}`} style={type.body}>
+            <Text style={{ fontFamily: fonts.bold }}>{t('taste.pairedIn')}: </Text>{p.name} · {(p.thirds ?? []).map((n) => short[n]).join(' + ')}
+          </Text>
+        ))}
+      </Card>
+    );
+  }
 
   async function send() {
     if (!body.trim()) return;
@@ -55,6 +83,8 @@ export default function CheckinDetail() {
     <Screen keyboard>
       <View style={{ gap: space.md }}>
         <CheckinCard row={c} onChanged={() => router.back()} />
+
+        {extrasCard(extras.data)}
 
         {byThird.length > 0 ? (
           <Card style={{ gap: space.md }}>

@@ -22,6 +22,7 @@ export default function PairingPicker() {
   const { draft, update } = useCheckinDraft();
   const [kind, setKind] = useState<PairingKind>('spirit');
   const [name, setName] = useState('');
+  const [thirds, setThirds] = useState<number[]>([]);
   const [coffee, setCoffee] = useState<CoffeeChoice>({ drink: null, method: null, roast: null, origin: null, extras: [], brand: '' });
   const isCoffee = kind === 'coffee';
   const finalName = isCoffee ? (coffee.drink || name.trim() ? [coffeeName(coffee, locale), name.trim()].filter(Boolean).join(' · ') : '') : name.trim();
@@ -29,7 +30,7 @@ export default function PairingPicker() {
   function add(value = finalName) {
     const v = value.trim();
     if (!v) return;
-    update({ pairings: [...draft.pairings, { kind, name: v.slice(0, 140) }] });
+    update({ pairings: [...draft.pairings, { kind, name: v.slice(0, 140), thirds: [...thirds].sort() }] });
     router.back();
   }
 
@@ -61,6 +62,16 @@ export default function PairingPicker() {
         ) : (
           <Field label={t('pairing.name')} value={name} onChangeText={setName} placeholder={t('pairing.namePlaceholder')} autoFocus onSubmitEditing={() => add()} returnKeyType="done" maxLength={80} />
         )}
+        <View style={{ gap: 6 }}>
+          <Text style={type.label}>{t('taste.pairingThirds')}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {[1, 2, 3].map((n) => (
+              <Chip key={n} label={t.list('review.thirds')[n]} selected={thirds.includes(n)}
+                onPress={() => setThirds(thirds.includes(n) ? thirds.filter((x) => x !== n) : [...thirds, n])} />
+            ))}
+          </View>
+          <Text style={type.caption}>{t('taste.pairingThirdsHint')}</Text>
+        </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {(isCoffee ? [] : SUGGESTIONS[kind] ?? []).map((x) => <Chip key={x} label={x} onPress={() => setName(name.trim() ? `${x}, ${name.trim()}` : x)} />)}
         </View>

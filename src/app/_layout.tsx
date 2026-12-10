@@ -13,6 +13,7 @@ import { registerForPush } from '@/lib/push';
 import { startPurchases, stopPurchases } from '@/lib/purchases';
 import { Logo } from '@/components/Logo';
 import { setupNotifications } from '@/lib/boveda';
+import { syncReadyReminders } from '@/lib/reminders';
 
 setupNotifications();
 import { Text, View } from 'react-native';
@@ -71,12 +72,13 @@ export default function RootLayout() {
 function RootNavigator() {
   const { ready, session, profile, needsProfile } = useAuth();
   const { ageConfirmed } = useAge();
-  const { setLocale, locale } = useI18n();
+  const { setLocale, locale, t } = useI18n();
   const router = useRouter();
 
   // Push notifications: register this device, and open the post when a notification is tapped.
   useEffect(() => {
-    if (profile?.id) { registerForPush(profile.id); startPurchases(profile.id); } else stopPurchases();
+    if (profile?.id) { registerForPush(profile.id); startPurchases(profile.id); syncReadyReminders(t); } else stopPurchases();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id]);
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener((r) => {
@@ -156,6 +158,7 @@ function RootNavigator() {
         <Stack.Screen name="humidor/add" options={{ title: '' }} />
         <Stack.Screen name="humidor/reading" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="humidor/item" options={{ title: '' }} />
+        <Stack.Screen name="humidor/movement" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="humidor/boveda" options={{ title: '' }} />
         <Stack.Screen name="profile/edit" options={{ title: '' }} />
         <Stack.Screen name="profile/followers" options={{ title: '' }} />
