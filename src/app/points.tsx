@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { Button, Card, Empty, ErrorText, Loading, Row, Screen, SectionTitle } from '@/components/ui';
 import { useI18n } from '@/i18n';
-import { myPoints, myProUntil, pointHistory, pointRules, redeemReward, rewardShop, Reward } from '@/lib/api';
+import { myLevel, myPoints, myProUntil, pointHistory, pointRules, redeemReward, rewardShop, Reward } from '@/lib/api';
 import { timeAgo } from '@/lib/format';
 import { colors, fonts, space, type } from '@/lib/theme';
 import { errorMessage, useAsync } from '@/lib/useAsync';
@@ -11,6 +11,7 @@ import { errorMessage, useAsync } from '@/lib/useAsync';
 export default function Points() {
   const { t, locale } = useI18n();
   const balance = useAsync(() => myPoints(), []);
+  const level = useAsync(() => myLevel(), []);
   const rules = useAsync(() => pointRules(), []);
   const shop = useAsync(() => rewardShop(), []);
   const history = useAsync(() => pointHistory(), []);
@@ -30,7 +31,7 @@ export default function Points() {
     setBusyId(w.id);
     try {
       await redeemReward(w.id);
-      balance.reload(); history.reload(); proUntil.reload(); shop.reload();
+      balance.reload(); level.reload(); history.reload(); proUntil.reload(); shop.reload();
       Alert.alert(t('points.redeemed'), name(w));
     } catch (e) {
       const m = errorMessage(e);
@@ -47,6 +48,7 @@ export default function Points() {
         <Card style={{ gap: 2, alignItems: 'center' }}>
           <Text style={type.caption}>{t('points.balance')}</Text>
           <Text style={{ fontFamily: fonts.bold, fontSize: 40, color: colors.accent }}>{bal}</Text>
+          {level.data ? <Text style={type.caption}>{t(`points.level${level.data.level}`)} · {level.data.next_at ? t('points.toNext', { n: Math.max(0, level.data.next_at - level.data.lifetime) }) : t('points.maxLevel')}</Text> : null}
           {proUntil.data ? <Text style={type.caption}>{t('points.proUntil', { date: new Date(proUntil.data).toLocaleDateString() })}</Text> : null}
         </Card>
 

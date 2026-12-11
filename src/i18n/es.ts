@@ -113,7 +113,7 @@ const es: Strings = {
     event: 'Evento (opcional)', eventPlaceholder: 'ej.: Noche de lanzamiento', locationDenied: 'Permiso de ubicación denegado.',
     kinds: { shop: 'Tienda', lounge: 'Salón', bar: 'Bar', restaurant: 'Restaurante', other: 'Otro' },
   },
-  points: { title: 'Puntos', balance: 'Tu saldo', earn: 'Cómo ganar', shop: 'Canjear', history: 'Historial', none: 'Nada aquí todavía.', redeem: 'Canjear', redeemed: '¡Listo!', notEnough: 'Puntos insuficientes.', owned: 'Ya tienes esta insignia.', proMonths: '{{n}} mes de Pro', proUntil: 'Pro por puntos hasta {{date}}', perDay: 'hasta {{n}}/día', soon: 'El programa se está configurando. Pronto empezarán a contar los puntos.', cigar_added: 'Puro nuevo añadido', post: 'Publicación', checkin: 'Check-in', redeem_: 'Canje', adjust: 'Ajuste', open: 'Puntos y recompensas' },
+  points: { level1: 'Novato', level2: 'Aprendiz', level3: 'Aficionado', level4: 'Conocedor', level5: 'Maestro', level6: 'Leyenda', toNext: '{{n}} puntos para el siguiente nivel', maxLevel: 'Nivel máximo', title: 'Puntos', balance: 'Tu saldo', earn: 'Cómo ganar', shop: 'Canjear', history: 'Historial', none: 'Nada aquí todavía.', redeem: 'Canjear', redeemed: '¡Listo!', notEnough: 'Puntos insuficientes.', owned: 'Ya tienes esta insignia.', proMonths: '{{n}} mes de Pro', proUntil: 'Pro por puntos hasta {{date}}', perDay: 'hasta {{n}}/día', soon: 'El programa se está configurando. Pronto empezarán a contar los puntos.', cigar_added: 'Puro nuevo añadido', post: 'Publicación', checkin: 'Check-in', redeem_: 'Canje', adjust: 'Ajuste', open: 'Puntos y recompensas' },
   review: {
     suggestNote: 'Sugerir una nota nueva', suggestPlaceholder: 'p. ej. Coco', suggestSend: 'Enviar sugerencia', suggestSent: '¡Gracias! Un moderador la revisará.',
     families: 'familias', outOf100: 'de 100', intensityHint: 'Toca las notas que percibes. Luego ajusta la intensidad de cada una abajo.', picked: 'Notas elegidas', light: 'Suave', medium: 'Media', strong: 'Fuerte',
@@ -152,7 +152,7 @@ const es: Strings = {
     explain: 'Un post destacado por día. Quienes te siguen lo ven arriba en su feed y reciben una notificación.',
     addPhoto: 'Añadir foto', used: 'Ya usaste el Super Post de hoy. Vuelve mañana.', notAllowed: 'Solo influencers verificados y fabricantes pueden publicar Super Posts.',
   },
-  notify: { aging: 'Añejamiento de los puros (cada 6 meses)', title: 'Notificaciones', friends: 'Check-ins de quien sigo', creators: 'Posts de influencers y fabricantes que sigo', ready: 'Cigarros listos para fumar', smoking: 'Recordatorios mientras fumo (cada 30 min)' },
+  notify: { progress: 'Insignias, niveles y cambios en puros que sigo', aging: 'Añejamiento de los puros (cada 6 meses)', title: 'Notificaciones', friends: 'Check-ins de quien sigo', creators: 'Posts de influencers y fabricantes que sigo', ready: 'Cigarros listos para fumar', smoking: 'Recordatorios mientras fumo (cada 30 min)' },
   stock: {
     search: 'Buscar marca o puro en tus humidores', searchNone: 'No se encontró ningún puro en tus humidores.', searchCount: '{lots} lote(s) · {total} puro(s)', inHumidor: 'En {name} · abrir humidor',
     moveTitle: 'Mover a otro humidor', moveDest: 'Mover a', moveQty: 'Cuántos', moveRest: 'Días para estabilizar antes de fumar', moveRestHint: 'Empieza a contar hoy. 0 = listo de inmediato.', moveConfirm: 'Mover', moveNoOther: 'Crea otro humidor primero.',

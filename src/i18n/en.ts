@@ -111,7 +111,7 @@ const en = {
     event: 'Event (optional)', eventPlaceholder: 'e.g. Release night', locationDenied: 'Location permission denied.',
     kinds: { shop: 'Shop', lounge: 'Lounge', bar: 'Bar', restaurant: 'Restaurant', other: 'Other' },
   },
-  points: { title: 'Points', balance: 'Your balance', earn: 'How to earn', shop: 'Redeem', history: 'History', none: 'Nothing here yet.', redeem: 'Redeem', redeemed: 'Done!', notEnough: 'Not enough points yet.', owned: 'You already have this badge.', proMonths: '{{n}} month of Pro', proUntil: 'Pro from points until {{date}}', perDay: 'up to {{n}}/day', soon: 'The program is being set up. Points will start counting soon.', cigar_added: 'New cigar added', post: 'Post', checkin: 'Check-in', redeem_: 'Redeemed', adjust: 'Adjustment', open: 'Points and rewards' },
+  points: { level1: 'Newcomer', level2: 'Apprentice', level3: 'Aficionado', level4: 'Connoisseur', level5: 'Master', level6: 'Legend', toNext: '{{n}} points to the next level', maxLevel: 'Top level reached', title: 'Points', balance: 'Your balance', earn: 'How to earn', shop: 'Redeem', history: 'History', none: 'Nothing here yet.', redeem: 'Redeem', redeemed: 'Done!', notEnough: 'Not enough points yet.', owned: 'You already have this badge.', proMonths: '{{n}} month of Pro', proUntil: 'Pro from points until {{date}}', perDay: 'up to {{n}}/day', soon: 'The program is being set up. Points will start counting soon.', cigar_added: 'New cigar added', post: 'Post', checkin: 'Check-in', redeem_: 'Redeemed', adjust: 'Adjustment', open: 'Points and rewards' },
   review: {
     suggestNote: 'Suggest a new note', suggestPlaceholder: 'e.g. Coconut', suggestSend: 'Send suggestion', suggestSent: 'Thanks! A moderator will review it.',
     families: 'families', outOf100: 'out of 100', intensityHint: 'Tap notes you taste. Then set how strong each one is below.', picked: 'Notes you picked', light: 'Light', medium: 'Medium', strong: 'Strong',
@@ -150,7 +150,7 @@ const en = {
     explain: 'One highlighted post per day. Everyone who follows you sees it at the top of their feed and gets a notification.',
     addPhoto: 'Add a photo', used: "You've already used today's Super Post. Come back tomorrow.", notAllowed: 'Only verified influencers and manufacturers can publish Super Posts.',
   },
-  notify: { aging: 'Aging milestones (every 6 months)', title: 'Notifications', friends: 'Check-ins from people I follow', creators: 'Posts from influencers and manufacturers I follow', ready: 'Cigars ready to smoke', smoking: 'Reminders while smoking (every 30 min)' },
+  notify: { progress: 'Badges, levels and changes to cigars I follow', aging: 'Aging milestones (every 6 months)', title: 'Notifications', friends: 'Check-ins from people I follow', creators: 'Posts from influencers and manufacturers I follow', ready: 'Cigars ready to smoke', smoking: 'Reminders while smoking (every 30 min)' },
   stock: {
     search: 'Search brand or cigar in your humidors', searchNone: 'No cigar found in your humidors.', searchCount: '{lots} lot(s) · {total} cigar(s)', inHumidor: 'In {name} · open humidor',
     moveTitle: 'Move to another humidor', moveDest: 'Move to', moveQty: 'How many', moveRest: 'Days to stabilize before smoking', moveRestHint: 'Starts counting today. 0 = ready right away.', moveConfirm: 'Move', moveNoOther: 'Create another humidor first.',

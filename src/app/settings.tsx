@@ -48,6 +48,7 @@ export default function Settings() {
         <ToggleRow label={t('notify.ready')} value={readyOn} onChange={(v) => { setReminderEnabled('ready', v); setReadyOn(v); syncReadyReminders(t).catch(() => {}); }} />
         <ToggleRow label={t('notify.aging')} value={agingOn} onChange={(v) => { setReminderEnabled('aging', v); setAgingOn(v); syncAgingReminders(t).catch(() => {}); }} />
         <ToggleRow label={t('notify.smoking')} value={smokingOn} onChange={(v) => { setReminderEnabled('smoking', v); setSmokingOn(v); }} />
+        <ToggleRow label={t('notify.progress')} value={me.notify_progress} onChange={(v) => updateProfile({ notify_progress: v }).then(refreshProfile).catch(() => {})} />
         <ToggleRow label={t('notify.creators')} value={me.notify_creators} onChange={(v) => updateProfile({ notify_creators: v }).then(refreshProfile).catch(() => {})} />
 
         <SectionTitle title={t('plan.title')} />

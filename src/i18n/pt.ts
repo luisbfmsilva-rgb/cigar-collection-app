@@ -114,7 +114,7 @@ const pt: Strings = {
     event: 'Evento (opcional)', eventPlaceholder: 'ex.: Noite de lançamento', locationDenied: 'Permissão de localização negada.',
     kinds: { shop: 'Tabacaria', lounge: 'Lounge', bar: 'Bar', restaurant: 'Restaurante', other: 'Outro' },
   },
-  points: { title: 'Pontos', balance: 'Seu saldo', earn: 'Como ganhar', shop: 'Trocar', history: 'Histórico', none: 'Nada por aqui ainda.', redeem: 'Trocar', redeemed: 'Pronto!', notEnough: 'Pontos insuficientes.', owned: 'Você já tem este badge.', proMonths: '{{n}} mês de Pro', proUntil: 'Pro por pontos até {{date}}', perDay: 'até {{n}}/dia', soon: 'O programa está sendo configurado. Em breve os pontos começam a contar.', cigar_added: 'Charuto novo cadastrado', post: 'Post', checkin: 'Check-in', redeem_: 'Troca', adjust: 'Ajuste', open: 'Pontos e recompensas' },
+  points: { level1: 'Iniciante', level2: 'Aprendiz', level3: 'Aficionado', level4: 'Conhecedor', level5: 'Mestre', level6: 'Lenda', toNext: '{{n}} pontos para o próximo nível', maxLevel: 'Nível máximo', title: 'Pontos', balance: 'Seu saldo', earn: 'Como ganhar', shop: 'Trocar', history: 'Histórico', none: 'Nada por aqui ainda.', redeem: 'Trocar', redeemed: 'Pronto!', notEnough: 'Pontos insuficientes.', owned: 'Você já tem este badge.', proMonths: '{{n}} mês de Pro', proUntil: 'Pro por pontos até {{date}}', perDay: 'até {{n}}/dia', soon: 'O programa está sendo configurado. Em breve os pontos começam a contar.', cigar_added: 'Charuto novo cadastrado', post: 'Post', checkin: 'Check-in', redeem_: 'Troca', adjust: 'Ajuste', open: 'Pontos e recompensas' },
   review: {
     suggestNote: 'Sugerir uma nota nova', suggestPlaceholder: 'ex.: Coco', suggestSend: 'Enviar sugestão', suggestSent: 'Obrigado! Um moderador vai avaliar.',
     families: 'famílias', outOf100: 'de 100', intensityHint: 'Toque nas notas que você sente. Depois ajuste a intensidade de cada uma abaixo.', picked: 'Notas escolhidas', light: 'Leve', medium: 'Média', strong: 'Forte',
@@ -153,7 +153,7 @@ const pt: Strings = {
     explain: 'Um post em destaque por dia. Todos que seguem você o veem no topo do feed e recebem uma notificação.',
     addPhoto: 'Adicionar foto', used: 'Você já usou o Super Post de hoje. Volte amanhã.', notAllowed: 'Só influenciadores verificados e fabricantes podem publicar Super Posts.',
   },
-  notify: { aging: 'Envelhecimento dos charutos (a cada 6 meses)', title: 'Notificações', friends: 'Check-ins de quem eu sigo', creators: 'Posts de influenciadores e fabricantes que eu sigo', ready: 'Charutos prontos para fumar', smoking: 'Lembretes durante a fumada (a cada 30 min)' },
+  notify: { progress: 'Badges, níveis e mudanças nos charutos que acompanho', aging: 'Envelhecimento dos charutos (a cada 6 meses)', title: 'Notificações', friends: 'Check-ins de quem eu sigo', creators: 'Posts de influenciadores e fabricantes que eu sigo', ready: 'Charutos prontos para fumar', smoking: 'Lembretes durante a fumada (a cada 30 min)' },
   stock: {
     search: 'Buscar marca ou charuto nos seus umidores', searchNone: 'Nenhum charuto encontrado nos seus umidores.', searchCount: '{lots} lote(s) · {total} charuto(s)', inHumidor: 'No umidor {name} · abrir umidor',
     moveTitle: 'Mover para outro umidor', moveDest: 'Mover para', moveQty: 'Quantos', moveRest: 'Dias para estabilizar antes de fumar', moveRestHint: 'Começa a contar hoje. 0 = pronto na hora.', moveConfirm: 'Mover', moveNoOther: 'Crie outro umidor primeiro.',

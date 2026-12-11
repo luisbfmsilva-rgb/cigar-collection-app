@@ -1,4 +1,4 @@
-// Sends push notifications when someone you follow publishes. Called by three Database Webhooks (INSERT on `checkins`, `super_posts` and `cigar_changes`).
+// Sends push notifications when someone you follow publishes. Called by four Database Webhooks (INSERT on `checkins`, `super_posts`, `cigar_changes` and `user_events`).
 // Secrets: WEBHOOK_SECRET (any long random text; the same value goes in the webhook header `x-webhook-secret`).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -16,6 +16,44 @@ Deno.serve(async (req) => {
   const rec = payload.record;
   const table: string = payload.table;
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+
+  // Progress: badge earned, level reached, status change of a cigar you follow. Goes only to the person concerned.
+  if (table === 'user_events') {
+    const { data: me } = await db.from('profiles').select('locale, notify_progress').eq('id', rec.user_id).maybeSingle();
+    if (!me || !me.notify_progress) return new Response('off');
+    const l = ((me.locale ?? 'en') as Loc);
+    const { data: toks } = await db.from('push_tokens').select('token').eq('user_id', rec.user_id);
+    if (!toks?.length) return new Response('no tokens');
+    const LV: Record<Loc, string[]> = {
+      en: ['Newcomer', 'Apprentice', 'Aficionado', 'Connoisseur', 'Master', 'Legend'],
+      pt: ['Iniciante', 'Aprendiz', 'Aficionado', 'Conhecedor', 'Mestre', 'Lenda'],
+      es: ['Novato', 'Aprendiz', 'Aficionado', 'Conocedor', 'Maestro', 'Leyenda'],
+    };
+    let title = ''; let body: string | undefined; let url = '/points';
+    if (rec.kind === 'level') {
+      const n = Math.max(1, Math.min(6, Number(rec.ref)));
+      const T = { en: 'New level reached!', pt: 'Novo nível alcançado!', es: '¡Nuevo nivel alcanzado!' };
+      title = T[l]; body = `${LV[l][n - 1]} (${n}/6)`;
+    } else if (rec.kind === 'badge') {
+      const { data: b } = await db.from('badges').select('label_en, label_pt, label_es').eq('code', rec.ref).maybeSingle();
+      const T = { en: 'New badge earned!', pt: 'Nova badge conquistada!', es: '¡Nueva insignia conseguida!' };
+      title = T[l]; body = b ? (b as Record<string, string>)[`label_${l}`] : undefined; url = '/points';
+    } else {
+      const { data: c } = await db.from('cigars').select('line, vitola, brand:brands(name)').eq('id', rec.ref).maybeSingle();
+      const name = [(c?.brand as { name?: string } | null)?.name, c?.line, c?.vitola].filter(Boolean).join(' ');
+      const ST: Record<Loc, Record<string, string>> = {
+        en: { limited: 'is now a limited edition', discontinued: 'was discontinued', regular: 'is now a regular production cigar' },
+        pt: { limited: 'agora é edição limitada', discontinued: 'foi descontinuado', regular: 'agora é de linha regular' },
+        es: { limited: 'ahora es edición limitada', discontinued: 'fue descontinuado', regular: 'ahora es de línea regular' },
+      };
+      title = `${name} ${ST[l][rec.detail] ?? ''}`.trim(); url = `/cigar/${rec.ref}`;
+    }
+    const msgs = toks.map((tk) => ({ to: tk.token, sound: 'default', channelId: 'social', data: { url }, title, body }));
+    await fetch('https://exp.host/--/api/v2/push/send', {
+      method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(msgs),
+    }).catch(() => null);
+    return new Response(`progress ${msgs.length}`);
+  }
 
   // Cigar added or edited: tell the moderators (admins), except the person who made the change.
   if (table === 'cigar_changes') {

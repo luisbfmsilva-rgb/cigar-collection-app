@@ -57,7 +57,7 @@ export async function usernameAvailable(username: string) {
   return (count ?? 0) === 0;
 }
 
-export async function updateProfile(patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'city' | 'country' | 'locale' | 'avatar_url' | 'creator_headline' | 'notify_friends' | 'notify_creators'>>) {
+export async function updateProfile(patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'city' | 'country' | 'locale' | 'avatar_url' | 'creator_headline' | 'notify_friends' | 'notify_creators' | 'notify_progress'>>) {
   const me = await uid();
   must(await supabase.from('profiles').update(patch).eq('id', me));
 }
@@ -1179,6 +1179,10 @@ export type PointEntry = { id: string; action: string; points: number; note: str
 
 export async function myPoints() {
   return Number(must(await supabase.rpc('my_points')) ?? 0);
+}
+export async function myLevel() {
+  const r = must(await supabase.rpc('my_level')) as { level: number; lifetime: number; next_at: number | null }[];
+  return r?.[0] ?? { level: 1, lifetime: 0, next_at: 100 };
 }
 export async function pointRules() {
   return must(await supabase.from('point_rules').select('*').order('action')) as PointRule[];

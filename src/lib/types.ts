@@ -33,6 +33,7 @@ export type Profile = {
   creator_headline: string | null;
   notify_friends: boolean;
   notify_creators: boolean;
+  notify_progress: boolean;
   checkin_count: number;
   unique_cigar_count: number;
   follower_count: number;
