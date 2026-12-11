@@ -241,7 +241,7 @@ export async function removeFanBrand(brandId: string) {
 export async function submitCigar(input: {
   brandName: string; line: string; vitola?: string; length_in?: number | null; ring_gauge?: number | null;
   wrapper?: string; wrapper_shade?: string; binder?: string; filler?: string; country?: string | null;
-  strength?: Strength | null; barcode?: string; bandPhotoUri?: string | null;
+  strength?: Strength | null; barcode?: string; bandPhotoUri?: string | null; status?: Cigar['status'];
 }) {
   const me = await uid();
   const brandName = input.brandName.trim();
@@ -256,7 +256,7 @@ export async function submitCigar(input: {
     length_in: input.length_in || null, ring_gauge: input.ring_gauge || null,
     wrapper: input.wrapper?.trim() || null, wrapper_shade: input.wrapper_shade?.trim() || null,
     binder: input.binder?.trim() || null, filler: input.filler?.trim() || null,
-    country: input.country?.toUpperCase() || null, strength: input.strength ?? null,
+    country: input.country?.toUpperCase() || null, strength: input.strength ?? null, status: input.status ?? 'regular',
     barcodes: input.barcode ? [input.barcode.trim()] : [], image_url, created_by: me,
   }).select('id').single()) as { id: string };
   return row.id;

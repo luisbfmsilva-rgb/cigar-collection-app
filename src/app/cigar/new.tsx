@@ -8,7 +8,7 @@ import { useI18n } from '@/i18n';
 import { brandsLike, submitCigar } from '@/lib/api';
 import { useCheckinDraft } from '@/lib/checkinDraft';
 import { colors, radius, space, type } from '@/lib/theme';
-import { STRENGTHS, Strength } from '@/lib/types';
+import { Cigar, STRENGTHS, Strength } from '@/lib/types';
 import { errorMessage } from '@/lib/useAsync';
 import { useSearch } from '@/lib/useSearch';
 
@@ -30,6 +30,7 @@ export default function NewCigar() {
   const [filler, setFiller] = useState('');
   const [country, setCountry] = useState('');
   const [strength, setStrength] = useState<Strength | null>(null);
+  const [status, setStatus] = useState<Cigar['status']>('regular');
   const [barcode, setBarcode] = useState(scanned ?? '');
   const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -59,7 +60,7 @@ export default function NewCigar() {
     try {
       const id = await submitCigar({
         brandName: brand, line, vitola, length_in: lengthNum, ring_gauge: ringNum, wrapper, wrapper_shade: shade,
-        binder, filler, country: /^[A-Za-z]{2}$/.test(country.trim()) ? country.trim() : null, strength, barcode, bandPhotoUri: photo,
+        binder, filler, country: /^[A-Za-z]{2}$/.test(country.trim()) ? country.trim() : null, strength, status, barcode, bandPhotoUri: photo,
       });
       setDone(id);
     } catch (e) {
@@ -118,6 +119,12 @@ export default function NewCigar() {
           <Text style={type.label}>{t('newCigar.strength')}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {STRENGTHS.map((x) => <Chip key={x} label={s.cigar.strengths[x]} selected={strength === x} onPress={() => setStrength(strength === x ? null : x)} />)}
+          </View>
+        </View>
+        <View style={{ gap: 6 }}>
+          <Text style={type.label}>{t('suggest.status')}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {(['regular', 'limited', 'discontinued'] as const).map((x) => <Chip key={x} label={s.cigar.status[x]} selected={status === x} onPress={() => setStatus(x)} />)}
           </View>
         </View>
         <Row gap={space.sm} style={{ alignItems: 'flex-end' }}>

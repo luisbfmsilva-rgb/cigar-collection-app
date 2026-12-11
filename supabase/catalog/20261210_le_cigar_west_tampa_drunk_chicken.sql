@@ -60,10 +60,24 @@ begin
   perform pg_temp.add_cigar(b_west_tampa, 'Black', 'Toro', 6, 52, 'Ecuadorian Habano', 'Nicaraguan (Ometepe)', 'Nicaraguan (Condega, Estelí)', 'NI', 'Garmendia Cigar Co.', 'full'::public.strength_level, 'regular'::public.cigar_status, null);
   perform pg_temp.add_cigar(b_west_tampa, 'Black', 'Gigante', 6, 60, 'Ecuadorian Habano', 'Nicaraguan (Ometepe)', 'Nicaraguan (Condega, Estelí)', 'NI', 'Garmendia Cigar Co.', 'full'::public.strength_level, 'regular'::public.cigar_status, null);
   perform pg_temp.add_cigar(b_west_tampa, 'Devil Crab', 'Double Perfecto', 4.5, 60, null, null, null, 'NI', 'Garmendia Cigar Co.', null, 'limited'::public.cigar_status, 'perfecto');
-  perform pg_temp.add_cigar(b_drunk_chicken, 'Fat Hen', 'Toro', 6, 52, 'Nicaragua Habano', 'Ecuador', 'Ecuador, Dominican', 'US', null, 'medium'::public.strength_level, 'regular'::public.cigar_status, null);
-  perform pg_temp.add_cigar(b_drunk_chicken, 'Fat Hen', 'Gordo', 6, 60, 'Nicaragua Habano', 'Ecuador', 'Ecuador, Dominican', 'US', null, 'medium'::public.strength_level, 'regular'::public.cigar_status, null);
-  perform pg_temp.add_cigar(b_drunk_chicken, 'Mother Clucker', 'Toro', 6, 52, 'Nicaragua Habano', 'Ecuador', 'Ecuador, Nicaragua', 'US', null, 'medium'::public.strength_level, 'regular'::public.cigar_status, null);
+  -- Drunk Chicken: sizes from drunkchickencigars.com and Halfwheel (PCA 2021). Their site lists Toro 6x52 / 5x54 inconsistently; 6x52 used.
+  -- fixes for rows of an earlier version of this file
+  update public.cigars set vitola = 'Torpedo', shape = 'torpedo' where brand_id = b_drunk_chicken and line = 'Fat Hen' and vitola = 'Toro' and length_in = 6 and ring_gauge = 52;
+  update public.cigars set wrapper = 'Connecticut', binder = 'Ecuador', filler = 'Nicaragua', strength = 'mild' where brand_id = b_drunk_chicken and line = 'Sweet Dreams' and wrapper is null;
+  perform pg_temp.add_cigar(b_drunk_chicken, 'Original', 'Gordo', 6, 60, 'Mexican', 'Ecuador', 'Nicaragua', 'US', null, null, 'regular'::public.cigar_status, null);
+  perform pg_temp.add_cigar(b_drunk_chicken, 'Original', 'Lancero', 7.5, 38, 'Mexican', 'Ecuador', 'Nicaragua', 'US', null, null, 'regular'::public.cigar_status, null);
+  perform pg_temp.add_cigar(b_drunk_chicken, 'Original', 'Robusto', 5.5, 50, 'Mexican', 'Ecuador', 'Nicaragua', 'US', null, null, 'regular'::public.cigar_status, null);
   perform pg_temp.add_cigar(b_drunk_chicken, 'Mother Clucker', 'Gordo', 6, 60, 'Nicaragua Habano', 'Ecuador', 'Ecuador, Nicaragua', 'US', null, 'medium'::public.strength_level, 'regular'::public.cigar_status, null);
+  perform pg_temp.add_cigar(b_drunk_chicken, 'Mother Clucker', 'Robusto', 5.5, 50, 'Nicaragua Habano', 'Ecuador', 'Ecuador, Nicaragua', 'US', null, 'medium'::public.strength_level, 'regular'::public.cigar_status, null);
+  perform pg_temp.add_cigar(b_drunk_chicken, 'Mother Clucker', 'Toro', 6, 52, 'Nicaragua Habano', 'Ecuador', 'Ecuador, Nicaragua', 'US', null, 'medium'::public.strength_level, 'regular'::public.cigar_status, null);
+  perform pg_temp.add_cigar(b_drunk_chicken, 'Mother Clucker', 'Box Press Robusto', 5.5, 50, 'Nicaragua Habano', 'Ecuador', 'Ecuador, Nicaragua', 'US', null, 'medium'::public.strength_level, 'regular'::public.cigar_status, null);
+  perform pg_temp.add_cigar(b_drunk_chicken, 'Living the Dream', 'Lancero', 7.5, 38, 'Habano', 'Ecuadorian', 'Dominican', 'US', null, 'medium'::public.strength_level, 'regular'::public.cigar_status, null);
+  perform pg_temp.add_cigar(b_drunk_chicken, 'Living the Dream', 'Robusto', 5.5, 50, 'Habano', 'Ecuadorian', 'Dominican', 'US', null, 'medium'::public.strength_level, 'regular'::public.cigar_status, null);
   perform pg_temp.add_cigar(b_drunk_chicken, 'Living the Dream', 'Toro', 6, 52, 'Habano', 'Ecuadorian', 'Dominican', 'US', null, 'medium'::public.strength_level, 'regular'::public.cigar_status, null);
-  perform pg_temp.add_cigar(b_drunk_chicken, 'Sweet Dreams', 'Robusto', 5.5, 50, null, null, null, 'US', null, 'medium'::public.strength_level, 'regular'::public.cigar_status, null);
+  perform pg_temp.add_cigar(b_drunk_chicken, 'Egg-Treme', 'Robusto', 5, 50, 'Nicaragua Habano', 'Ecuador', 'Dominican, Nicaragua', 'US', null, null, 'regular'::public.cigar_status, null);
+  perform pg_temp.add_cigar(b_drunk_chicken, 'Fat Hen', 'Gordo', 6, 60, 'Nicaragua Habano', 'Ecuador', 'Dominican, Ecuador', 'US', null, 'medium'::public.strength_level, 'regular'::public.cigar_status, null);
+  perform pg_temp.add_cigar(b_drunk_chicken, 'Fat Hen', 'Shorty Torpedo', 4, 60, 'Nicaragua Habano', 'Ecuador', 'Dominican, Ecuador', 'US', null, 'medium'::public.strength_level, 'regular'::public.cigar_status, 'torpedo');
+  perform pg_temp.add_cigar(b_drunk_chicken, 'Fat Hen', 'Torpedo', 6, 52, 'Nicaragua Habano', 'Ecuador', 'Dominican, Ecuador', 'US', null, 'medium'::public.strength_level, 'regular'::public.cigar_status, 'torpedo');
+  perform pg_temp.add_cigar(b_drunk_chicken, 'Sweet Dreams', 'Robusto', 5.5, 50, 'Connecticut', 'Ecuador', 'Nicaragua', 'US', null, 'mild'::public.strength_level, 'regular'::public.cigar_status, null);
+  perform pg_temp.add_cigar(b_drunk_chicken, 'Sweet Dreams', 'Lancero', 7.5, 38, 'Connecticut', 'Ecuador', 'Nicaragua', 'US', null, 'mild'::public.strength_level, 'regular'::public.cigar_status, null);
 end $$;
