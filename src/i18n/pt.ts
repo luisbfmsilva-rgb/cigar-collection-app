@@ -155,6 +155,7 @@ const pt: Strings = {
   },
   notify: { title: 'Notificações', friends: 'Check-ins de quem eu sigo', creators: 'Posts de influenciadores e fabricantes que eu sigo', ready: 'Charutos prontos para fumar', smoking: 'Lembretes durante a fumada (a cada 30 min)' },
   stock: {
+    search: 'Buscar marca ou charuto nos seus umidores', searchNone: 'Nenhum charuto encontrado nos seus umidores.', searchCount: '{lots} lote(s) · {total} charuto(s)', inHumidor: 'No umidor {name} · abrir umidor',
     moveTitle: 'Mover para outro umidor', moveDest: 'Mover para', moveQty: 'Quantos', moveRest: 'Dias para estabilizar antes de fumar', moveRestHint: 'Começa a contar hoje. 0 = pronto na hora.', moveConfirm: 'Mover', moveNoOther: 'Crie outro umidor primeiro.',
     movements: 'Movimentos', noMovements: 'Nenhum movimento ainda.', newMovement: 'Novo movimento', editMovement: 'Editar movimento',
     in: 'Entrada', out: 'Saída', date: 'Data', quantity: 'Quantidade', reason: 'Motivo (opcional)',

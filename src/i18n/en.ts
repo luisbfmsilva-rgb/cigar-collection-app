@@ -152,6 +152,7 @@ const en = {
   },
   notify: { title: 'Notifications', friends: 'Check-ins from people I follow', creators: 'Posts from influencers and manufacturers I follow', ready: 'Cigars ready to smoke', smoking: 'Reminders while smoking (every 30 min)' },
   stock: {
+    search: 'Search brand or cigar in your humidors', searchNone: 'No cigar found in your humidors.', searchCount: '{lots} lot(s) · {total} cigar(s)', inHumidor: 'In {name} · open humidor',
     moveTitle: 'Move to another humidor', moveDest: 'Move to', moveQty: 'How many', moveRest: 'Days to stabilize before smoking', moveRestHint: 'Starts counting today. 0 = ready right away.', moveConfirm: 'Move', moveNoOther: 'Create another humidor first.',
     movements: 'Movements', noMovements: 'No movements yet.', newMovement: 'New movement', editMovement: 'Edit movement',
     in: 'In', out: 'Out', date: 'Date', quantity: 'Quantity', reason: 'Reason (optional)',

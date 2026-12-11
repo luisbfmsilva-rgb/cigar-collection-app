@@ -675,6 +675,14 @@ export async function humidorItems(humidorId: string, includeEmpty = false) {
   return must(await q) as unknown as HumidorItem[];
 }
 
+/** Every lot with stock in all of the user's humidors, with the humidor name (for the humidor search). */
+export async function allHumidorLots() {
+  const q = supabase.from('humidor_items')
+    .select('*, cigar:cigars(id, line, vitola, brand:brands(name)), humidor:humidors(id, name)')
+    .gt('quantity', 0).order('acquired_on');
+  return must(await q) as unknown as (HumidorItem & { humidor: { id: string; name: string } | null })[];
+}
+
 /** Everything about a humidor for the CSV export: each lot with the full cigar specification. */
 export async function humidorExportRows(humidorId: string) {
   return must(await supabase.from('humidor_items')

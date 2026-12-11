@@ -4,12 +4,12 @@ import { useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CigarRow } from '@/components/CigarRow';
-import { Button, Card, Chip, Empty, IconButton, Loading, Pill, Row, Screen, Segmented } from '@/components/ui';
+import { Button, Card, Chip, Empty, Field, IconButton, Loading, Pill, Row, Screen, Segmented } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { humidorValue, restDaysLeft } from '@/lib/humidorMath';
 import { shareCsv } from '@/lib/humidorCsv';
 import { syncReadyReminders } from '@/lib/reminders';
-import { bovedaPacks, humidorItems, myHumidors, myWishlist, readings } from '@/lib/api';
+import { allHumidorLots, bovedaPacks, humidorItems, myHumidors, myWishlist, readings } from '@/lib/api';
 import { coverage, daysLeft, scheduleBovedaReminders } from '@/lib/boveda';
 import { cigarTitle, storedFor, timeAgo } from '@/lib/format';
 import { colors, fonts, radius, space, type } from '@/lib/theme';
@@ -29,6 +29,8 @@ export default function HumidorTab() {
   const list = humidors.data ?? [];
   const current = list.find((h) => h.id === picked) ?? list[0] ?? null;
   const selected = current?.id ?? null;
+  const [search, setSearch] = useState('');
+  const searching = search.trim().length > 0;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
@@ -46,7 +48,12 @@ export default function HumidorTab() {
         </Screen>
       ) : (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: space.xl, paddingVertical: space.md, gap: space.sm }}>
+          <View style={{ paddingHorizontal: space.xl, paddingTop: space.sm }}>
+            <Field value={search} onChangeText={setSearch} placeholder={t('stock.search')} autoCorrect={false} autoCapitalize="none"
+              returnKeyType="search" clearButtonMode="while-editing" />
+          </View>
+          {searching ? <SearchResults query={search} onPick={(id) => { setSearch(''); setSelected(id); setTab('stock'); }} /> : null}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, display: searching ? 'none' : 'flex' }} contentContainerStyle={{ paddingHorizontal: space.xl, paddingVertical: space.md, gap: space.sm }}>
             {humidors.data!.map((h) => (
               <Pressable key={h.id} onLongPress={() => router.push({ pathname: '/humidor/new', params: { id: h.id } })}>
                 <Chip label={h.name} selected={h.id === selected} onPress={() => setSelected(h.id)} />
@@ -54,7 +61,7 @@ export default function HumidorTab() {
             ))}
             <Chip label="+" onPress={() => router.push('/humidor/new')} />
           </ScrollView>
-          {current ? <HumidorBody humidor={current} tab={tab} setTab={setTab} onReload={humidors.reload} /> : null}
+          {current && !searching ? <HumidorBody humidor={current} tab={tab} setTab={setTab} onReload={humidors.reload} /> : null}
         </>
       )}
     </View>
@@ -162,6 +169,38 @@ function HumidorBody({ humidor, tab, setTab, onReload }: { humidor: Humidor; tab
         )}
       </View>
     </Screen>
+  );
+}
+
+const fold = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+/** Search across every humidor: brand, line or vitola; shows which humidor holds each lot. */
+function SearchResults({ query, onPick }: { query: string; onPick: (humidorId: string) => void }) {
+  const { t } = useI18n();
+  const router = useRouter();
+  const lots = useAsync(() => allHumidorLots(), []);
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  const hits = (lots.data ?? []).filter((i) => {
+    const hay = fold([i.cigar?.brand?.name, i.cigar?.line, i.cigar?.vitola].filter(Boolean).join(' '));
+    return words.every((w) => hay.includes(w));
+  });
+  const total = hits.reduce((n, i) => n + i.quantity, 0);
+  return (
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.xl, gap: space.md }}>
+      {lots.loading && !lots.data ? <Loading /> : (
+        <>
+          <Text style={type.caption}>{hits.length === 0 ? t('stock.searchNone') : t('stock.searchCount', { lots: hits.length, total })}</Text>
+          {hits.map((i) => (
+            <View key={i.id} style={{ gap: 4 }}>
+              <StockRow item={i} />
+              <Pressable onPress={() => i.humidor && onPick(i.humidor.id)} accessibilityRole="button" style={{ paddingHorizontal: space.sm }}>
+                <Text style={[type.caption, { color: colors.accent }]}>{t('stock.inHumidor', { name: i.humidor?.name ?? '—' })}</Text>
+              </Pressable>
+            </View>
+          ))}
+        </>
+      )}
+    </ScrollView>
   );
 }
 

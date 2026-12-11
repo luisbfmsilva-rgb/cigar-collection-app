@@ -154,6 +154,7 @@ const es: Strings = {
   },
   notify: { title: 'Notificaciones', friends: 'Check-ins de quien sigo', creators: 'Posts de influencers y fabricantes que sigo', ready: 'Cigarros listos para fumar', smoking: 'Recordatorios mientras fumo (cada 30 min)' },
   stock: {
+    search: 'Buscar marca o puro en tus humidores', searchNone: 'No se encontró ningún puro en tus humidores.', searchCount: '{lots} lote(s) · {total} puro(s)', inHumidor: 'En {name} · abrir humidor',
     moveTitle: 'Mover a otro humidor', moveDest: 'Mover a', moveQty: 'Cuántos', moveRest: 'Días para estabilizar antes de fumar', moveRestHint: 'Empieza a contar hoy. 0 = listo de inmediato.', moveConfirm: 'Mover', moveNoOther: 'Crea otro humidor primero.',
     movements: 'Movimientos', noMovements: 'Aún no hay movimientos.', newMovement: 'Nuevo movimiento', editMovement: 'Editar movimiento',
     in: 'Entrada', out: 'Salida', date: 'Fecha', quantity: 'Cantidad', reason: 'Motivo (opcional)',
