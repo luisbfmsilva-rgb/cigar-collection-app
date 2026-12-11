@@ -2509,3 +2509,78 @@ begin
 end $$;
 revoke all on function public.accept_flavor_suggestion(uuid, text) from public, anon;
 grant execute on function public.accept_flavor_suggestion(uuid, text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 9. Duplicate tools also work from the Supabase SQL editor (no signed-in user there). Signed-in users still need to be admins.
+-- ---------------------------------------------------------------------------
+create or replace function public.cigar_duplicate_candidates()
+returns table (
+  group_key text, group_size int, cigar_id uuid, brand text, line text, vitola text, length_in numeric, ring_gauge int,
+  wrapper text, country text, barcodes text[], checkins bigint, humidor_lots bigint, approved boolean, created_at timestamptz
+)
+language plpgsql stable security definer set search_path = public, extensions as $$
+begin
+  if auth.uid() is not null and not public.is_admin() then raise exception 'NOT_ALLOWED' using errcode = 'P0001'; end if;
+  return query
+  with k as (
+    select c.*, b.name as brand_name,
+           regexp_replace(lower(unaccent(b.name || '|' || c.line || '|' || coalesce(c.vitola, ''))), '[^a-z0-9|]+', '', 'g') as gkey
+    from public.cigars c join public.brands b on b.id = c.brand_id
+  ), g as (
+    select gkey, count(*) as n from k group by gkey having count(*) > 1
+  )
+  select k.gkey, g.n::int, k.id, k.brand_name, k.line, k.vitola, k.length_in, k.ring_gauge, k.wrapper, k.country, k.barcodes,
+         (select count(*) from public.checkins ch where ch.cigar_id = k.id),
+         (select count(*) from public.humidor_items hi where hi.cigar_id = k.id),
+         k.approved, k.created_at
+  from k join g using (gkey)
+  order by k.gkey, k.created_at;
+end $$;
+
+create or replace function public.merge_cigars(keep uuid, drop_id uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare moved_checkins int; moved_lots int; u uuid;
+begin
+  if auth.uid() is not null and not public.is_admin() then raise exception 'NOT_ALLOWED' using errcode = 'P0001'; end if;
+  if keep = drop_id then raise exception 'SAME_CIGAR' using errcode = 'P0001'; end if;
+  if not exists (select 1 from public.cigars where id = keep) or not exists (select 1 from public.cigars where id = drop_id) then
+    raise exception 'CIGAR_NOT_FOUND' using errcode = 'P0001';
+  end if;
+
+  update public.checkins set cigar_id = keep where cigar_id = drop_id;
+  get diagnostics moved_checkins = row_count;
+  update public.humidor_items set cigar_id = keep where cigar_id = drop_id;
+  get diagnostics moved_lots = row_count;
+
+  -- keys that would collide with a row the user already has on the kept cigar
+  delete from public.wishlist w where w.cigar_id = drop_id
+    and exists (select 1 from public.wishlist x where x.user_id = w.user_id and x.cigar_id = keep);
+  update public.wishlist set cigar_id = keep where cigar_id = drop_id;
+  delete from public.barcode_links b where b.cigar_id = drop_id
+    and exists (select 1 from public.barcode_links x where x.code = b.code and x.user_id = b.user_id and x.cigar_id = keep);
+  update public.barcode_links set cigar_id = keep where cigar_id = drop_id;
+
+  update public.creator_links set cigar_id = keep where cigar_id = drop_id;
+  update public.super_posts set cigar_id = keep where cigar_id = drop_id;
+  update public.brand_articles set cigar_id = keep where cigar_id = drop_id;
+  update public.band_scans set chosen_cigar_id = keep where chosen_cigar_id = drop_id;
+  update public.band_scans set candidate_ids = array_replace(candidate_ids, drop_id, keep) where drop_id = any (candidate_ids);
+
+  -- the kept cigar inherits barcodes and any specification it was missing
+  update public.cigars k set
+    barcodes = (select coalesce(array_agg(distinct x), '{}') from unnest(k.barcodes || d.barcodes) x),
+    length_in = coalesce(k.length_in, d.length_in), ring_gauge = coalesce(k.ring_gauge, d.ring_gauge),
+    wrapper = coalesce(k.wrapper, d.wrapper), wrapper_shade = coalesce(k.wrapper_shade, d.wrapper_shade),
+    binder = coalesce(k.binder, d.binder), filler = coalesce(k.filler, d.filler), country = coalesce(k.country, d.country),
+    image_url = coalesce(k.image_url, d.image_url)
+  from public.cigars d where k.id = keep and d.id = drop_id;
+
+  delete from public.cigars where id = drop_id;
+
+  perform public.refresh_cigar_stats(keep);
+  for u in select distinct user_id from public.checkins where cigar_id = keep loop
+    perform public.refresh_user_stats(u);
+  end loop;
+  return jsonb_build_object('kept', keep, 'removed', drop_id, 'checkins_moved', moved_checkins, 'humidor_lots_moved', moved_lots);
+end $$;
+
