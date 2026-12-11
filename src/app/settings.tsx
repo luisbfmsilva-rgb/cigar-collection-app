@@ -80,7 +80,7 @@ export default function Settings() {
         <Item icon="trash-outline" label={t('settings.deleteAccount')} onPress={confirmDelete} danger />
 
         <Text style={[type.caption, { textAlign: 'center', marginTop: space.xl }]}>
-          {t('settings.version', { v: Constants.expoConfig?.version ?? '1.0.0' })} · build 2026-12-10b · @{me.username}
+          {t('settings.version', { v: Constants.expoConfig?.version ?? '1.0.0' })} · build 2026-12-11 · @{me.username}
         </Text>
       </View>
     </Screen>
