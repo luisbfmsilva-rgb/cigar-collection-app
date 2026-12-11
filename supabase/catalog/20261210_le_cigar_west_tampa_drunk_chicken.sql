@@ -59,6 +59,11 @@ begin
   perform pg_temp.add_cigar(b_west_tampa, 'Black', 'Robusto', 5, 50, 'Ecuadorian Habano', 'Nicaraguan (Ometepe)', 'Nicaraguan (Condega, Estelí)', 'NI', 'Garmendia Cigar Co.', 'full'::public.strength_level, 'regular'::public.cigar_status, null);
   perform pg_temp.add_cigar(b_west_tampa, 'Black', 'Toro', 6, 52, 'Ecuadorian Habano', 'Nicaraguan (Ometepe)', 'Nicaraguan (Condega, Estelí)', 'NI', 'Garmendia Cigar Co.', 'full'::public.strength_level, 'regular'::public.cigar_status, null);
   perform pg_temp.add_cigar(b_west_tampa, 'Black', 'Gigante', 6, 60, 'Ecuadorian Habano', 'Nicaraguan (Ometepe)', 'Nicaraguan (Condega, Estelí)', 'NI', 'Garmendia Cigar Co.', 'full'::public.strength_level, 'regular'::public.cigar_status, null);
+  -- Red (Mexican San Andres wrapper, Nicaraguan binder/filler; sizes from Famous Smoke, blend from Cigar Inspector); Red Maduro robusto from a UK retailer page
+  perform pg_temp.add_cigar(b_west_tampa, 'Red', 'Robusto', 5, 50, 'Mexican San Andres', 'Nicaraguan', 'Nicaraguan', 'NI', 'Garmendia Cigar Co.', 'full'::public.strength_level, 'regular'::public.cigar_status, null);
+  perform pg_temp.add_cigar(b_west_tampa, 'Red', 'Toro', 6, 52, 'Mexican San Andres', 'Nicaraguan', 'Nicaraguan', 'NI', 'Garmendia Cigar Co.', 'full'::public.strength_level, 'regular'::public.cigar_status, null);
+  perform pg_temp.add_cigar(b_west_tampa, 'Red', 'Gigante', 6, 60, 'Mexican San Andres', 'Nicaraguan', 'Nicaraguan', 'NI', 'Garmendia Cigar Co.', 'full'::public.strength_level, 'regular'::public.cigar_status, null);
+  perform pg_temp.add_cigar(b_west_tampa, 'Red Maduro', 'Robusto', 5, 50, 'Mexican San Andres', 'Nicaraguan (Condega)', 'Nicaraguan (Condega, Estelí)', 'NI', 'Garmendia Cigar Co.', 'full'::public.strength_level, 'regular'::public.cigar_status, null);
   perform pg_temp.add_cigar(b_west_tampa, 'Devil Crab', 'Double Perfecto', 4.5, 60, null, null, null, 'NI', 'Garmendia Cigar Co.', null, 'limited'::public.cigar_status, 'perfecto');
   -- Drunk Chicken: sizes from drunkchickencigars.com and Halfwheel (PCA 2021). Their site lists Toro 6x52 / 5x54 inconsistently; 6x52 used.
   -- fixes for rows of an earlier version of this file
