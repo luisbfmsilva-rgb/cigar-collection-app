@@ -41,13 +41,17 @@ export default function CheckinDetail() {
   function extrasCard(x: Awaited<ReturnType<typeof checkinExtras>> | undefined) {
     if (!x) return null;
     const short = t.list('taste.thirdsShort');
-    const cut = optionLabel(CUTS, x.cutType, locale);
+    const cuts = x.cuts.map((c) => ({ label: optionLabel(CUTS, c.cut, locale), thirds: c.thirds }));
     const light = optionLabel(LIGHTS, x.lightMethod, locale);
     const byThirds = x.pairings.filter((p) => (p.thirds ?? []).length > 0);
-    if (!cut && !light && !x.coldFlow && !x.coldNote && byThirds.length === 0) return null;
+    if (cuts.length === 0 && !light && !x.coldFlow && !x.coldNote && byThirds.length === 0) return null;
     return (
       <Card style={{ gap: 6 }}>
-        {cut ? <Text style={type.body}><Text style={{ fontFamily: fonts.bold }}>{t('taste.cut')}: </Text>{cut}</Text> : null}
+        {cuts.map((c, i) => (
+          <Text key={i} style={type.body}>
+            <Text style={{ fontFamily: fonts.bold }}>{t('taste.cut')}{c.thirds.length ? ` (${c.thirds.map((n) => short[n]).join(' + ')})` : ''}: </Text>{c.label}
+          </Text>
+        ))}
         {light ? <Text style={type.body}><Text style={{ fontFamily: fonts.bold }}>{t('taste.light')}: </Text>{light}</Text> : null}
         {x.coldFlow || x.coldNote ? (
           <Text style={type.body}>

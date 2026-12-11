@@ -114,7 +114,9 @@ const pt: Strings = {
     event: 'Evento (opcional)', eventPlaceholder: 'ex.: Noite de lançamento', locationDenied: 'Permissão de localização negada.',
     kinds: { shop: 'Tabacaria', lounge: 'Lounge', bar: 'Bar', restaurant: 'Restaurante', other: 'Outro' },
   },
+  points: { title: 'Pontos', balance: 'Seu saldo', earn: 'Como ganhar', shop: 'Trocar', history: 'Histórico', none: 'Nada por aqui ainda.', redeem: 'Trocar', redeemed: 'Pronto!', notEnough: 'Pontos insuficientes.', owned: 'Você já tem este badge.', proMonths: '{{n}} mês de Pro', proUntil: 'Pro por pontos até {{date}}', perDay: 'até {{n}}/dia', soon: 'O programa está sendo configurado. Em breve os pontos começam a contar.', cigar_added: 'Charuto novo cadastrado', post: 'Post', checkin: 'Check-in', redeem_: 'Troca', adjust: 'Ajuste', open: 'Pontos e recompensas' },
   review: {
+    suggestNote: 'Sugerir uma nota nova', suggestPlaceholder: 'ex.: Coco', suggestSend: 'Enviar sugestão', suggestSent: 'Obrigado! Um moderador vai avaliar.',
     families: 'famílias', outOf100: 'de 100', intensityHint: 'Toque nas notas que você sente. Depois ajuste a intensidade de cada uma abaixo.', picked: 'Notas escolhidas', light: 'Leve', medium: 'Média', strong: 'Forte',
     title: 'Avaliação completa', thirds: ['Inteiro', '1º terço', '2º terço', '3º terço', 'A frio'],
     flavors: 'Roda de aromas', tapFamily: 'Toque numa família para escolher as notas.', intensity: 'Intensidade',
@@ -141,6 +143,7 @@ const pt: Strings = {
     notifTitle: 'Hora de trocar a Boveda', notifBody: '{{name}}: o pacote de {{size}} g precisa ser trocado.',
   },
   post: {
+    translate: 'Traduzir', showOriginal: 'Ver original', translateFailed: 'Não foi possível traduzir este post.', translating: 'Traduzindo…',
     new: 'Novo post', publish: 'Publicar', explain: 'Compartilhe uma foto, um pensamento ou um link de vídeo com a comunidade. Até 3 posts por dia.',
     placeholder: 'No que você está pensando?', camera: 'Câmera', gallery: 'Galeria', videoLink: 'Link de vídeo (YouTube ou Vimeo)', videoInvalid: 'Só links do YouTube ou Vimeo são aceitos.',
     limit: 'Você atingiu o limite de 3 posts de hoje. Volte amanhã.', seeMore: 'Ver mais', seeLess: 'Ver menos', watchVideo: 'Assistir ao vídeo', watchOn: 'Assistir no {{site}}',
@@ -152,6 +155,7 @@ const pt: Strings = {
   },
   notify: { title: 'Notificações', friends: 'Check-ins de quem eu sigo', creators: 'Posts de influenciadores e fabricantes que eu sigo', ready: 'Charutos prontos para fumar', smoking: 'Lembretes durante a fumada (a cada 30 min)' },
   stock: {
+    moveTitle: 'Mover para outro umidor', moveDest: 'Mover para', moveQty: 'Quantos', moveRest: 'Dias para estabilizar antes de fumar', moveRestHint: 'Começa a contar hoje. 0 = pronto na hora.', moveConfirm: 'Mover', moveNoOther: 'Crie outro umidor primeiro.',
     movements: 'Movimentos', noMovements: 'Nenhum movimento ainda.', newMovement: 'Novo movimento', editMovement: 'Editar movimento',
     in: 'Entrada', out: 'Saída', date: 'Data', quantity: 'Quantidade', reason: 'Motivo (opcional)',
     reasonPlaceholder: 'ex.: levei para uma viagem, devolvi a um amigo',
@@ -173,6 +177,7 @@ const pt: Strings = {
     cold: 'A frio', coldTitle: 'Fumada a frio', coldHint: 'Antes de acender: aromas do pé do charuto e como a tiragem se comporta.',
     coldFlowLabel: 'Tiragem a frio', coldFlow: { tight: 'Apertada', ideal: 'Ideal', loose: 'Solta' },
     coldNote: 'Observações da fumada a frio', pairingThirds: 'Em qual terço você tomou?', pairingThirdsHint: 'Opcional. Pode marcar mais de um.',
+    cutN: 'Corte {{n}}', cutThirds: 'Usado em quais terços?', addCut: 'Outro corte durante a fumada', removeCut: 'Remover este corte',
     pairedIn: 'Harmonização', thirdsShort: ['', '1º', '2º', '3º'],
   },
   remind: {
@@ -181,6 +186,7 @@ const pt: Strings = {
     smokingTitle: 'Fumando há {{time}}', smokingBody: 'Você está fumando {{name}} há {{time}}. O que está achando?',
   },
   humidor: {
+    currency: 'Moeda deste umidor',
     editHumidor: 'Editar ou excluir umidor',
     capacityHint: 'Quantos charutos cabem. A recomendação de Boveda usa esse número.',
     noHumidor: 'Crie seu primeiro umidor para controlar estoque, tempo de guarda e umidade.', sensorSoon: 'Higrômetros Wi-Fi chegam numa próxima atualização.', wishlistEmpty: 'Toque no coração na página de um charuto para adicioná-lo aqui.', history: 'Leituras recentes', viewCigar: 'Ver página do charuto',
@@ -237,6 +243,7 @@ const pt: Strings = {
     sent: 'Obrigado. Nossa equipe vai analisar.', blockConfirm: 'Bloquear esta pessoa? Vocês não vão mais ver um ao outro.',
   },
   admin: {
+    changes: 'Alterações', notes: 'Notas', points: 'Pontos', changeAdded: 'Adicionado', changeEdited: 'Editado', seen: 'Visto', changedFields: { brand: 'marca', line: 'linha', vitola: 'vitola', size: 'tamanho', blend: 'blend', country: 'país', strength: 'força', status: 'status', barcodes: 'códigos de barras', image: 'imagem' }, acceptIn: 'Aceitar em:', pointsRules: 'Pontos por ação', pointsShop: 'Loja', pointsCap: 'Limite diário', pointsActive: 'Ativa', pointsCost: 'Custo (pontos)', pointsHint: 'Nada é concedido até a regra estar ativa e com pontos maiores que zero.',
     accounts: 'Pedidos de conta', edits: 'Correções do catálogo', linkBrands: 'Marcas que esta conta vai administrar', searchBrand: 'Buscar marca', now: 'Atual', proposed: 'Proposto', by: 'por @{{user}}', reviewNote: 'Observação',
     title: 'Moderação', cigars: 'Charutos para aprovar', creators: 'Pedidos de criador', reports: 'Denúncias',
     approve: 'Aprovar', reject: 'Recusar', dismiss: 'Descartar', removeContent: 'Remover conteúdo', none: 'Tudo em dia.',

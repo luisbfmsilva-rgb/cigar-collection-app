@@ -75,7 +75,7 @@ export default function CigarScreen() {
               {c.country ? ` · ${countryName(c.country, locale)}` : ''}
             </Text>
             <Text style={[type.display, { fontSize: 26, lineHeight: 30 }]} accessibilityRole="header">{c.line}</Text>
-            {c.status !== 'regular' ? <Pill label={s.cigar.status[c.status]} tone="warning" /> : null}
+            {c.status !== 'regular' ? <Pill label={`${c.status === 'limited' ? '★ ' : ''}${s.cigar.status[c.status]}`} tone="warning" /> : null}
           </View>
         </Row>
 

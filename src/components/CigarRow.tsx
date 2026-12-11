@@ -32,7 +32,10 @@ export function CigarRow({ cigar, onPress, right }: { cigar: Cigar; onPress: () 
     >
       <CigarThumb url={cigar.image_url} />
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[type.label, { fontFamily: fonts.bold, fontSize: 15 }]} numberOfLines={1}>{cigarTitle(cigar)}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Text style={[type.label, { fontFamily: fonts.bold, fontSize: 15, flexShrink: 1 }]} numberOfLines={1}>{cigarTitle(cigar)}</Text>
+          {cigar.status === 'limited' ? <Icon name="star" size={13} color={colors.gold} /> : null}
+        </View>
         <Text style={type.caption} numberOfLines={1}>
           {[cigar.vitola, size, countryName(cigar.country, locale)].filter(Boolean).join(' · ')}
         </Text>

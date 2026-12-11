@@ -111,7 +111,9 @@ const en = {
     event: 'Event (optional)', eventPlaceholder: 'e.g. Release night', locationDenied: 'Location permission denied.',
     kinds: { shop: 'Shop', lounge: 'Lounge', bar: 'Bar', restaurant: 'Restaurant', other: 'Other' },
   },
+  points: { title: 'Points', balance: 'Your balance', earn: 'How to earn', shop: 'Redeem', history: 'History', none: 'Nothing here yet.', redeem: 'Redeem', redeemed: 'Done!', notEnough: 'Not enough points yet.', owned: 'You already have this badge.', proMonths: '{{n}} month of Pro', proUntil: 'Pro from points until {{date}}', perDay: 'up to {{n}}/day', soon: 'The program is being set up. Points will start counting soon.', cigar_added: 'New cigar added', post: 'Post', checkin: 'Check-in', redeem_: 'Redeemed', adjust: 'Adjustment', open: 'Points and rewards' },
   review: {
+    suggestNote: 'Suggest a new note', suggestPlaceholder: 'e.g. Coconut', suggestSend: 'Send suggestion', suggestSent: 'Thanks! A moderator will review it.',
     families: 'families', outOf100: 'out of 100', intensityHint: 'Tap notes you taste. Then set how strong each one is below.', picked: 'Notes you picked', light: 'Light', medium: 'Medium', strong: 'Strong',
     title: 'Full review', thirds: ['Whole', '1st third', '2nd third', '3rd third', 'Cold draw'],
     flavors: 'Flavor wheel', tapFamily: 'Tap a family to pick notes.', intensity: 'Intensity',
@@ -138,6 +140,7 @@ const en = {
     notifTitle: 'Time to replace your Boveda', notifBody: '{{name}}: the {{size}} g pack is due for replacement.',
   },
   post: {
+    translate: 'Translate', showOriginal: 'Show original', translateFailed: 'Could not translate this post.', translating: 'Translating…',
     new: 'New post', publish: 'Post', explain: 'Share a photo, a thought or a video link with the community. Up to 3 posts a day.',
     placeholder: "What's on your mind?", camera: 'Camera', gallery: 'Gallery', videoLink: 'Video link (YouTube or Vimeo)', videoInvalid: 'Only YouTube or Vimeo links are accepted.',
     limit: "You've reached today's limit of 3 posts. Come back tomorrow.", seeMore: 'See more', seeLess: 'See less', watchVideo: 'Watch video', watchOn: 'Watch on {{site}}',
@@ -149,6 +152,7 @@ const en = {
   },
   notify: { title: 'Notifications', friends: 'Check-ins from people I follow', creators: 'Posts from influencers and manufacturers I follow', ready: 'Cigars ready to smoke', smoking: 'Reminders while smoking (every 30 min)' },
   stock: {
+    moveTitle: 'Move to another humidor', moveDest: 'Move to', moveQty: 'How many', moveRest: 'Days to stabilize before smoking', moveRestHint: 'Starts counting today. 0 = ready right away.', moveConfirm: 'Move', moveNoOther: 'Create another humidor first.',
     movements: 'Movements', noMovements: 'No movements yet.', newMovement: 'New movement', editMovement: 'Edit movement',
     in: 'In', out: 'Out', date: 'Date', quantity: 'Quantity', reason: 'Reason (optional)',
     reasonPlaceholder: 'e.g. took it on a trip, gave it back to a friend',
@@ -170,6 +174,7 @@ const en = {
     cold: 'Cold draw', coldTitle: 'Cold draw', coldHint: 'Before lighting: the foot\'s aromas and how the draw feels.',
     coldFlowLabel: 'Cold draw', coldFlow: { tight: 'Tight', ideal: 'Ideal', loose: 'Loose' },
     coldNote: 'Cold draw notes', pairingThirds: 'Which third did you have it with?', pairingThirdsHint: 'Optional. You can pick more than one.',
+    cutN: 'Cut {{n}}', cutThirds: 'Used in which thirds?', addCut: 'Another cut during the smoke', removeCut: 'Remove this cut',
     pairedIn: 'Pairing', thirdsShort: ['', '1st', '2nd', '3rd'],
   },
   remind: {
@@ -178,6 +183,7 @@ const en = {
     smokingTitle: 'Smoking for {{time}}', smokingBody: 'You have been smoking {{name}} for {{time}}. What do you think of it?',
   },
   humidor: {
+    currency: 'Currency of this humidor',
     editHumidor: 'Edit or delete humidor',
     capacityHint: 'How many cigars it holds. The Boveda recommendation is based on this.',
     noHumidor: 'Create your first humidor to track stock, aging and humidity.', sensorSoon: 'Wi-Fi hygrometers are coming in a future update.', wishlistEmpty: 'Tap the heart on a cigar page to add it here.', history: 'Recent readings', viewCigar: 'View cigar page',
@@ -234,6 +240,7 @@ const en = {
     sent: 'Thanks. Our team will review this.', blockConfirm: 'Block this person? You will not see each other.',
   },
   admin: {
+    changes: 'Changes', notes: 'Notes', points: 'Points', changeAdded: 'Added', changeEdited: 'Edited', seen: 'Seen', changedFields: { brand: 'brand', line: 'line', vitola: 'vitola', size: 'size', blend: 'blend', country: 'country', strength: 'strength', status: 'status', barcodes: 'barcodes', image: 'image' }, acceptIn: 'Accept into:', pointsRules: 'Points per action', pointsShop: 'Shop', pointsCap: 'Daily cap', pointsActive: 'Active', pointsCost: 'Cost (points)', pointsHint: 'Nothing is awarded until a rule is active and has points above zero.',
     accounts: 'Account requests', edits: 'Catalog corrections', linkBrands: 'Brands this account will manage', searchBrand: 'Search brand', now: 'Now', proposed: 'Proposed', by: 'by @{{user}}', reviewNote: 'Note',
     title: 'Moderation', cigars: 'Cigars to approve', creators: 'Creator applications', reports: 'Reports',
     approve: 'Approve', reject: 'Reject', dismiss: 'Dismiss', removeContent: 'Remove content', none: 'All caught up.',

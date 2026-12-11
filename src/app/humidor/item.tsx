@@ -1,3 +1,4 @@
+import { formatMoney } from '@/lib/currency';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
@@ -14,14 +15,14 @@ import { errorMessage, useAsync } from '@/lib/useAsync';
 
 export default function HumidorItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const startCheckin = useStartCheckin();
   const item = useAsync(async () => {
     const { data, error } = await supabase.from('humidor_items')
-      .select('*, cigar:cigars(id, line, vitola, wrapper_shade, brand:brands(name))').eq('id', id).single();
+      .select('*, cigar:cigars(id, line, vitola, wrapper_shade, brand:brands(name)), humidor:humidors(name, currency)').eq('id', id).single();
     if (error) throw new Error(error.message);
-    return data as unknown as HumidorItem & { cigar: { wrapper_shade: string | null } };
+    return data as unknown as HumidorItem & { cigar: { wrapper_shade: string | null }; humidor: { name: string; currency: string } | null };
   }, [id]);
   const moves = useAsync(() => humidorMovements(id), [id]);
   const [acquired, setAcquired] = useState('');
@@ -72,7 +73,7 @@ export default function HumidorItemScreen() {
     <Screen keyboard footer={<Button label={t('common.save')} onPress={save} disabled={!dateOk} style={{ flex: 1 }} />}>
       <View style={{ gap: space.lg }}>
         <Text style={type.title} accessibilityRole="header">{name}</Text>
-        <Text style={type.caption}>{[it.cigar.vitola, t('humidor.storedFor', { time: storedFor(it.acquired_on, t) }), it.price_each ? `$${Number(it.price_each).toFixed(2)}` : null].filter(Boolean).join(' · ')}</Text>
+        <Text style={type.caption}>{[it.cigar.vitola, t('humidor.storedFor', { time: storedFor(it.acquired_on, t) }), it.price_each ? formatMoney(Number(it.price_each), it.humidor?.currency, locale) : null].filter(Boolean).join(' · ')}</Text>
         <Card style={{ gap: space.sm }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Text style={type.heading}>{t('stock.inStock', { n: it.quantity })}</Text>
@@ -101,8 +102,11 @@ export default function HumidorItemScreen() {
         <Text style={type.caption}>{t('stock.lotHint')}</Text>
         <Field label={t('humidor.acquired')} value={acquired} onChangeText={setAcquired} placeholder="YYYY-MM-DD" error={dateOk ? null : 'YYYY-MM-DD'} />
         <Field label={t('humidor.restDays')} value={rest} onChangeText={(v) => setRest(v.replace(/\D/g, ''))} keyboardType="number-pad" />
-        <Field label={`${t('humidor.price')} (${t('common.optional')})`} value={price} onChangeText={setPrice} keyboardType="decimal-pad" />
+        <Field label={`${t('humidor.price')} · ${it.humidor?.currency ?? 'USD'} (${t('common.optional')})`} value={price} onChangeText={setPrice} keyboardType="decimal-pad" />
         <Field label={t('humidor.notes')} value={notes} onChangeText={setNotes} multiline maxLength={500} />
+        {it.quantity > 0 ? (
+          <Button label={t('stock.moveTitle')} variant="secondary" icon="swap-horizontal-outline" onPress={() => router.push({ pathname: '/humidor/move', params: { itemId: id } })} />
+        ) : null}
         <Button label={t('humidor.viewCigar')} variant="secondary" onPress={() => router.push(`/cigar/${it.cigar!.id}`)} />
         <Button label={t('common.delete')} variant="ghost" onPress={() => Alert.alert(t('common.delete'), name, [
           { text: t('common.cancel'), style: 'cancel' },

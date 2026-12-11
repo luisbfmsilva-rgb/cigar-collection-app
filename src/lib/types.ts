@@ -166,6 +166,7 @@ export type Humidor = {
   capacity: number | null;
   target_rh_min: number;
   target_rh_max: number;
+  currency: string;
 };
 
 export type HumidorItem = {

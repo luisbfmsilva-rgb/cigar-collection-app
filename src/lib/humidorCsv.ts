@@ -26,12 +26,12 @@ export async function stockCsv(humidor: Humidor) {
   const lots = await humidorExportRows(humidor.id);
   const header = ['humidor', 'brand', 'line', 'vitola', 'shape', 'length_in', 'ring_gauge', 'wrapper', 'wrapper_shade', 'binder', 'filler',
     'country', 'factory', 'strength', 'barcodes', 'quantity', 'acquired_on', 'rest_started_on', 'rest_days', 'ready_on', 'ready_now',
-    'price_each', 'lot_value', 'notes'];
+    'currency', 'price_each', 'lot_value', 'notes'];
   const rows = lots.map((l) => {
     const c = l.cigar;
     return [humidor.name, c?.brand?.name, c?.line, c?.vitola, c?.shape, c?.length_in, c?.ring_gauge, c?.wrapper, c?.wrapper_shade, c?.binder,
       c?.filler, c?.country, c?.factory, c?.strength, (c?.barcodes ?? []).join(' '), l.quantity, l.acquired_on, l.rest_started_on, l.rest_days,
-      isoDay(readyDate(l)), restDaysLeft(l) <= 0 ? 'yes' : 'no', l.price_each, l.price_each != null ? Math.round(l.quantity * Number(l.price_each) * 100) / 100 : '', l.notes];
+      isoDay(readyDate(l)), restDaysLeft(l) <= 0 ? 'yes' : 'no', humidor.currency ?? 'USD', l.price_each, l.price_each != null ? Math.round(l.quantity * Number(l.price_each) * 100) / 100 : '', l.notes];
   });
   return toCsv(header, rows);
 }

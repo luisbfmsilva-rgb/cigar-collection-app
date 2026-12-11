@@ -6,16 +6,19 @@ import { PersonRow } from '@/components/PersonRow';
 import { Button, Card, Chip, Empty, ErrorText, Field, Pill, Row, Screen } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import {
+  acceptFlavorSuggestion, markCigarChangeReviewed, openCigarChanges, pendingFlavorSuggestions, pointRules, rejectFlavorSuggestion,
+  rewardShop, updatePointRule, updateReward, PointRule, Reward,
   AccountApplicationRow, brandsLike, openReports, pendingApplications, pendingCigars, pendingCreators, pendingSuggestions,
   resolveReport, reviewApplication, reviewCreator, reviewSuggestion, setCigarApproved, SuggestionRow,
 } from '@/lib/api';
 import { useMe } from '@/lib/auth';
+import { useFlavors } from '@/lib/flavors';
 import { cigarTitle, timeAgo } from '@/lib/format';
 import { colors, fonts, space, type } from '@/lib/theme';
 import { errorMessage, useAsync } from '@/lib/useAsync';
 import { useSearch } from '@/lib/useSearch';
 
-type Tab = 'cigars' | 'edits' | 'accounts' | 'creators' | 'reports';
+type Tab = 'cigars' | 'changes' | 'edits' | 'notes' | 'accounts' | 'creators' | 'reports' | 'points';
 
 export default function Admin() {
   const { t } = useI18n();
@@ -28,6 +31,9 @@ export default function Admin() {
   const accounts = useAsync(() => pendingApplications(), []);
   const creators = useAsync(() => pendingCreators(), []);
   const reports = useAsync(() => openReports(), []);
+  const changes = useAsync(() => openCigarChanges(), []);
+  const notes = useAsync(() => pendingFlavorSuggestions(), []);
+  const flavors = useFlavors();
 
   if (!me.is_admin) return <Screen><Empty text={t('common.error')} /></Screen>;
 
@@ -43,10 +49,13 @@ export default function Admin() {
 
   const tabs: { value: Tab; label: string; n: number }[] = [
     { value: 'cigars', label: t('admin.cigars'), n: cigars.data?.length ?? 0 },
+    { value: 'changes', label: t('admin.changes'), n: changes.data?.length ?? 0 },
     { value: 'edits', label: t('admin.edits'), n: edits.data?.length ?? 0 },
+    { value: 'notes', label: t('admin.notes'), n: notes.data?.length ?? 0 },
     { value: 'accounts', label: t('admin.accounts'), n: accounts.data?.length ?? 0 },
     { value: 'creators', label: t('admin.creators'), n: creators.data?.length ?? 0 },
     { value: 'reports', label: t('admin.reports'), n: reports.data?.length ?? 0 },
+    { value: 'points', label: t('admin.points'), n: 1 },
   ];
   const empty = tabs.find((x) => x.value === tab)!.n === 0;
 
@@ -68,6 +77,38 @@ export default function Admin() {
             </Row>
           </View>
         )) : null}
+
+        {tab === 'changes' ? (changes.data ?? []).map((c) => (
+          <Card key={c.id} style={{ gap: space.sm }}>
+            <Text style={type.label}>
+              {c.kind === 'added' ? t('admin.changeAdded') : t('admin.changeEdited')} · {timeAgo(c.created_at, t)}
+              {c.author ? ` · @${c.author.username}` : ''}
+            </Text>
+            {c.cigar ? <Text style={type.title}>{cigarTitle({ brand_name: c.cigar.brand?.name, line: c.cigar.line, vitola: c.cigar.vitola })}</Text> : null}
+            {c.changed_fields.length ? <Text style={type.caption}>{c.changed_fields.map((f) => t(`admin.changedFields.${f}`)).join(', ')}</Text> : null}
+            <Row>
+              {c.cigar ? <Button label={t('common.seeAll')} variant="secondary" small style={{ flex: 1 }} onPress={() => router.push(`/cigar/${c.cigar!.id}`)} /> : null}
+              <Button label={t('admin.seen')} small style={{ flex: 1 }} onPress={() => run(() => markCigarChangeReviewed(c.id), changes.reload)} />
+            </Row>
+          </Card>
+        )) : null}
+
+        {tab === 'notes' ? (notes.data ?? []).map((n) => (
+          <Card key={n.id} style={{ gap: space.sm }}>
+            <Text style={type.title}>{n.label}</Text>
+            <Text style={type.caption}>{timeAgo(n.created_at, t)}{n.author ? ` · @${n.author.username}` : ''}</Text>
+            <Text style={type.label}>{t('admin.acceptIn')}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              {(flavors?.families ?? []).map((f) => (
+                <Chip key={f.code} label={f.label_en} color={f.color} selected={n.family === f.code}
+                  onPress={() => run(() => acceptFlavorSuggestion(n.id, f.code), notes.reload)} />
+              ))}
+            </View>
+            <Button label={t('admin.reject')} small variant="secondary" onPress={() => run(() => rejectFlavorSuggestion(n.id), notes.reload)} />
+          </Card>
+        )) : null}
+
+        {tab === 'points' ? <PointsAdmin onError={setError} /> : null}
 
         {tab === 'edits' ? (edits.data ?? []).map((s) => (
           <SuggestionCard key={s.id} s={s}
@@ -177,6 +218,59 @@ function ApplicationCard({ a, onApprove, onReject }: { a: AccountApplicationRow;
       <Row>
         <Button label={t('admin.approve')} small style={{ flex: 1 }} disabled={isMaker && picked.length === 0} onPress={() => onApprove(picked.map((b) => b.id))} />
         <Button label={t('admin.reject')} small variant="secondary" style={{ flex: 1 }} onPress={onReject} />
+      </Row>
+    </Card>
+  );
+}
+
+function PointsAdmin({ onError }: { onError: (m: string | null) => void }) {
+  const { t, locale } = useI18n();
+  const rules = useAsync(() => pointRules(), []);
+  const rewards = useAsync(() => rewardShop(), []);
+  const fail = (e: unknown) => onError(errorMessage(e));
+  return (
+    <View style={{ gap: space.md }}>
+      <Text style={type.caption}>{t('admin.pointsHint')}</Text>
+      <Text style={type.label}>{t('admin.pointsRules')}</Text>
+      {(rules.data ?? []).map((r) => <RuleCard key={r.action} r={r} label={r[`label_${locale}` as 'label_en']} onSaved={rules.reload} onError={fail} />)}
+      <Text style={type.label}>{t('admin.pointsShop')}</Text>
+      {(rewards.data ?? []).map((w) => <RewardCard key={w.id} w={w} onSaved={rewards.reload} onError={fail} />)}
+    </View>
+  );
+}
+
+function RuleCard({ r, label, onSaved, onError }: { r: PointRule; label: string; onSaved: () => void; onError: (e: unknown) => void }) {
+  const { t } = useI18n();
+  const [points, setPoints] = useState(String(r.points));
+  const [cap, setCap] = useState(r.daily_cap != null ? String(r.daily_cap) : '');
+  const save = (patch: Parameters<typeof updatePointRule>[1]) => updatePointRule(r.action, patch).then(onSaved).catch(onError);
+  return (
+    <Card style={{ gap: space.sm }}>
+      <Text style={type.title}>{label}</Text>
+      <Row gap={space.md} style={{ alignItems: 'flex-start' }}>
+        <Field label={t('points.title')} value={points} onChangeText={(v) => setPoints(v.replace(/\D/g, ''))} keyboardType="number-pad" style={{ flex: 1 }} />
+        <Field label={t('admin.pointsCap')} value={cap} onChangeText={(v) => setCap(v.replace(/\D/g, ''))} keyboardType="number-pad" style={{ flex: 1 }} />
+      </Row>
+      <Row>
+        <Chip label={t('admin.pointsActive')} selected={r.active} onPress={() => save({ active: !r.active })} />
+        <Button label={t('common.save')} small style={{ flex: 1 }} onPress={() => save({ points: Number(points || 0), daily_cap: cap ? Number(cap) : null })} />
+      </Row>
+    </Card>
+  );
+}
+
+function RewardCard({ w, onSaved, onError }: { w: Reward; onSaved: () => void; onError: (e: unknown) => void }) {
+  const { t, locale } = useI18n();
+  const [cost, setCost] = useState(w.cost_points != null ? String(w.cost_points) : '');
+  const name = w.kind === 'pro_months' ? t('points.proMonths', { n: w.months ?? 1 }) : (w.badge ? w.badge[`label_${locale}` as 'label_en'] : w.badge_code ?? '');
+  const save = (patch: Parameters<typeof updateReward>[1]) => updateReward(w.id, patch).then(onSaved).catch(onError);
+  return (
+    <Card style={{ gap: space.sm }}>
+      <Text style={type.title}>{name}</Text>
+      <Field label={t('admin.pointsCost')} value={cost} onChangeText={(v) => setCost(v.replace(/\D/g, ''))} keyboardType="number-pad" />
+      <Row>
+        <Chip label={t('admin.pointsActive')} selected={w.active} onPress={() => save({ active: !w.active })} />
+        <Button label={t('common.save')} small style={{ flex: 1 }} onPress={() => save({ cost_points: cost ? Number(cost) : null })} />
       </Row>
     </Card>
   );

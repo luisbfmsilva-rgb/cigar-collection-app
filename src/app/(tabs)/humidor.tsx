@@ -1,3 +1,4 @@
+import { formatMoney } from '@/lib/currency';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
@@ -80,7 +81,7 @@ function HumidorBody({ humidor, tab, setTab, onReload }: { humidor: Humidor; tab
   useEffect(() => {
     if (items.data) syncReadyReminders(t).catch(() => {});
   }, [items.data, t]);
-  const money = (n: number) => n.toLocaleString(locale === 'pt' ? 'pt-BR' : locale === 'es' ? 'es-ES' : 'en-US', { style: 'currency', currency: 'USD' });
+  const money = (n: number) => formatMoney(n, humidor.currency, locale);
 
   function exportCsv() {
     const run = (kind: 'stock' | 'movements') => shareCsv(humidor, kind).catch(() => Alert.alert(t('common.error'), t('stock.exportFailed')));

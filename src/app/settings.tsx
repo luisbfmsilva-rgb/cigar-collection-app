@@ -53,6 +53,8 @@ export default function Settings() {
           label={plan.data ? `${plan.data.plan === 'pro' ? t('plan.pro') : t('plan.free')} · ${t('plan.aiUsed', { used: plan.data.ai_used, limit: plan.data.ai_limit })}` : t('plan.title')}
           onPress={() => router.push('/paywall')} />
 
+        <Item icon="ribbon-outline" label={t('points.open')} onPress={() => router.push('/points')} />
+
         <SectionTitle title={t('account.title')} />
         <Item icon="id-card-outline" label={`${t('account.title')}: ${t(`account.types.${me.account_type}`)}`} onPress={() => router.push('/account')} />
 
@@ -78,7 +80,7 @@ export default function Settings() {
         <Item icon="trash-outline" label={t('settings.deleteAccount')} onPress={confirmDelete} danger />
 
         <Text style={[type.caption, { textAlign: 'center', marginTop: space.xl }]}>
-          {t('settings.version', { v: Constants.expoConfig?.version ?? '1.0.0' })} · build 2026-12-10a · @{me.username}
+          {t('settings.version', { v: Constants.expoConfig?.version ?? '1.0.0' })} · build 2026-12-10b · @{me.username}
         </Text>
       </View>
     </Screen>

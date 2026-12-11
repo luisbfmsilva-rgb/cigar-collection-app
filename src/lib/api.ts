@@ -331,12 +331,13 @@ export type CheckinDraftInput = {
   clubId: string | null;
   /** Where the cigar came from. Only a humidor of the user's own takes a unit out of stock. */
   stock: { humidorId: string | null; itemId: string | null } | null;
-  coldFlow: string | null; coldNote: string; cutType: string; lightMethod: string;
+  coldFlow: string | null; coldNote: string; cutPlan: { thirds: number[]; cut: string }[]; lightMethod: string;
 };
 
 const tasteColumns = (d: CheckinDraftInput) => ({
   cold_draw_flow: d.coldFlow, cold_draw_note: d.coldNote.trim() || null,
-  cut_type: d.cutType.trim() || null, light_method: d.lightMethod.trim() || null,
+  cut_plan: d.cutPlan.map((c) => ({ thirds: [...c.thirds].sort(), cut: c.cut.trim().slice(0, 60) })).filter((c) => c.cut).slice(0, 6),
+  cut_type: d.cutPlan.find((c) => c.cut.trim())?.cut.trim().slice(0, 60) || null, light_method: d.lightMethod.trim() || null,
 });
 
 const pairingRows = (id: string, pairings: Pairing[]) =>
@@ -405,7 +406,7 @@ export async function checkinToDraft(id: string) {
     strength: c.strength as number | null, body: c.body as number | null, duration: c.duration_min as number | null,
     photos: [] as { uri: string; mime?: string }[], clubId: null, stock: { kind: 'shop' as const, humidorId: null as string | null, itemId: null as string | null }, startedAt: null, endedAt: null,
     coldFlow: (c.cold_draw_flow ?? null) as 'tight' | 'ideal' | 'loose' | null, coldNote: (c.cold_draw_note ?? '') as string,
-    cutType: (c.cut_type ?? '') as string, lightMethod: (c.light_method ?? '') as string,
+    cutPlan: cutPlanOf(c.cut_plan, c.cut_type), lightMethod: (c.light_method ?? '') as string,
   };
 }
 
@@ -459,16 +460,22 @@ export async function getCheckin(id: string) {
   return must(await supabase.from('checkin_feed').select('*').eq('id', id).maybeSingle()) as CheckinFeedRow | null;
 }
 
+/** Cuts of a check-in: the new list, or the old single cut for check-ins saved before. */
+export function cutPlanOf(plan: unknown, legacy: string | null | undefined): { thirds: number[]; cut: string }[] {
+  const list = Array.isArray(plan) ? (plan as { thirds?: number[]; cut?: string }[]).filter((c) => c && c.cut) : [];
+  if (list.length) return list.map((c) => ({ thirds: c.thirds ?? [], cut: c.cut as string }));
+  return [{ thirds: [], cut: legacy ?? '' }];
+}
 /** Tasting details that are not in the feed view: pairings by third, cold draw, cut and lighting. */
 export async function checkinExtras(id: string) {
   const [c, p] = await Promise.all([
-    supabase.from('checkins').select('cold_draw_flow, cold_draw_note, cut_type, light_method').eq('id', id).maybeSingle(),
+    supabase.from('checkins').select('cold_draw_flow, cold_draw_note, cut_type, cut_plan, light_method').eq('id', id).maybeSingle(),
     supabase.from('checkin_pairings').select('kind, name, thirds').eq('checkin_id', id),
   ]);
   return {
     coldFlow: (must(c) as { cold_draw_flow: string | null } | null)?.cold_draw_flow ?? null,
     coldNote: (must(c) as { cold_draw_note: string | null } | null)?.cold_draw_note ?? null,
-    cutType: (must(c) as { cut_type: string | null } | null)?.cut_type ?? null,
+    cuts: cutPlanOf((must(c) as { cut_plan: unknown } | null)?.cut_plan, (must(c) as { cut_type: string | null } | null)?.cut_type).filter((x) => x.cut),
     lightMethod: (must(c) as { light_method: string | null } | null)?.light_method ?? null,
     pairings: must(p) as Pairing[],
   };
@@ -647,7 +654,7 @@ export async function myHumidors() {
   return must(await supabase.from('humidors').select('*').eq('user_id', me).order('created_at')) as Humidor[];
 }
 
-export async function createHumidor(input: { name: string; kind: Humidor['kind']; capacity: number | null; target_rh_min: number; target_rh_max: number }) {
+export async function createHumidor(input: { name: string; kind: Humidor['kind']; capacity: number | null; target_rh_min: number; target_rh_max: number; currency: string }) {
   const me = await uid();
   return must(await supabase.from('humidors').insert({ ...input, user_id: me }).select('*').single()) as Humidor;
 }
@@ -701,6 +708,11 @@ export async function addHumidorItem(input: { humidor_id: string; cigar_id: stri
 /** The quantity of a lot only changes through stock movements; everything else about the lot can be edited here. */
 export async function updateHumidorItem(id: string, patch: { acquired_on?: string; rest_days?: number; notes?: string | null; price_each?: number | null }) {
   must(await supabase.from('humidor_items').update(patch).eq('id', id));
+}
+
+/** Moves `qty` cigars of a lot to another humidor of the user; the rest clock restarts there with `restDays` (default 0). */
+export async function moveLot(itemId: string, destHumidorId: string, qty: number, restDays: number) {
+  must(await supabase.rpc('move_lot', { p_item: itemId, p_dest: destHumidorId, p_qty: qty, p_rest_days: restDays }));
 }
 
 /** Movements of one lot, newest first. */
@@ -1107,4 +1119,93 @@ export async function createOpenPost(input: { body: string; photoUri?: string; m
     user_id: me, body: body || null, photo_path, video_url: input.videoUrl?.trim() || null,
   });
   if (error) throw new Error(error.message.includes('POST_LIMIT_DAY') ? 'POST_LIMIT_DAY' : error.message);
+}
+
+// ---------------------------------------------------------------------------
+// Flavor suggestions (users) and review (moderators)
+// ---------------------------------------------------------------------------
+export type FlavorSuggestion = { id: string; label: string; family: string | null; created_at: string; author: Pick<Profile, 'username' | 'display_name'> | null };
+
+export async function suggestFlavor(label: string, family: string | null) {
+  const me = await uid();
+  must(await supabase.from('flavor_suggestions').insert({ user_id: me, label: label.trim().slice(0, 40), family }));
+}
+export async function pendingFlavorSuggestions() {
+  return must(await supabase.from('flavor_suggestions')
+    .select('id, label, family, created_at, author:profiles!flavor_suggestions_user_id_fkey(username, display_name)')
+    .eq('status', 'pending').order('created_at').limit(100)) as unknown as FlavorSuggestion[];
+}
+export async function acceptFlavorSuggestion(id: string, family: string) {
+  must(await supabase.rpc('accept_flavor_suggestion', { p_id: id, p_family: family }));
+}
+export async function rejectFlavorSuggestion(id: string) {
+  must(await supabase.from('flavor_suggestions').update({ status: 'rejected' }).eq('id', id));
+}
+
+// ---------------------------------------------------------------------------
+// Moderator alerts: cigars added or edited
+// ---------------------------------------------------------------------------
+export type CigarChange = {
+  id: string; kind: 'added' | 'edited'; changed_fields: string[]; created_at: string;
+  cigar: { id: string; line: string; vitola: string | null; brand: { name: string } | null } | null;
+  author: Pick<Profile, 'username' | 'display_name'> | null;
+};
+export async function openCigarChanges() {
+  return must(await supabase.from('cigar_changes')
+    .select('id, kind, changed_fields, created_at, cigar:cigars(id, line, vitola, brand:brands(name)), author:profiles!cigar_changes_changed_by_fkey(username, display_name)')
+    .eq('reviewed', false).order('created_at', { ascending: false }).limit(100)) as unknown as CigarChange[];
+}
+export async function markCigarChangeReviewed(id: string) {
+  must(await supabase.from('cigar_changes').update({ reviewed: true }).eq('id', id));
+}
+
+// ---------------------------------------------------------------------------
+// Points program
+// ---------------------------------------------------------------------------
+export type PointRule = { action: 'cigar_added' | 'post' | 'checkin'; points: number; daily_cap: number | null; active: boolean; label_en: string; label_pt: string; label_es: string };
+export type Reward = {
+  id: string; kind: 'pro_months' | 'badge'; months: number | null; badge_code: string | null; cost_points: number | null; price_cents: number | null; active: boolean;
+  badge: Badge | null;
+};
+export type PointEntry = { id: string; action: string; points: number; note: string | null; created_at: string };
+
+export async function myPoints() {
+  return Number(must(await supabase.rpc('my_points')) ?? 0);
+}
+export async function pointRules() {
+  return must(await supabase.from('point_rules').select('*').order('action')) as PointRule[];
+}
+export async function updatePointRule(action: PointRule['action'], patch: Partial<Pick<PointRule, 'points' | 'daily_cap' | 'active'>>) {
+  must(await supabase.from('point_rules').update(patch).eq('action', action));
+}
+export async function rewardShop() {
+  return must(await supabase.from('rewards').select('*, badge:badges(*)').order('created_at')) as unknown as Reward[];
+}
+export async function updateReward(id: string, patch: Partial<Pick<Reward, 'cost_points' | 'price_cents' | 'active'>>) {
+  must(await supabase.from('rewards').update(patch).eq('id', id));
+}
+export async function redeemReward(id: string) {
+  return must(await supabase.rpc('redeem_reward', { p_reward: id })) as { balance: number; kind: string };
+}
+export async function pointHistory(limit = 30) {
+  const me = await uid();
+  return must(await supabase.from('point_ledger').select('id, action, points, note, created_at').eq('user_id', me)
+    .order('created_at', { ascending: false }).limit(limit)) as PointEntry[];
+}
+export async function myProUntil() {
+  const me = await uid();
+  const r = must(await supabase.from('pro_grants').select('ends_at').eq('user_id', me).gt('ends_at', new Date().toISOString())
+    .order('ends_at', { ascending: false }).limit(1)) as { ends_at: string }[];
+  return r[0]?.ends_at ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Translation of user posts (edge function `translate-post`)
+// ---------------------------------------------------------------------------
+export async function translatePost(kind: 'club_post' | 'super_post', id: string, lang: 'en' | 'pt' | 'es') {
+  const { data, error } = await supabase.functions.invoke('translate-post', { body: { kind, id, lang } });
+  if (error) throw new Error(error.message);
+  const d = data as { text?: string; error?: string };
+  if (!d?.text) throw new Error(d?.error ?? 'TRANSLATE_FAILED');
+  return d.text;
 }

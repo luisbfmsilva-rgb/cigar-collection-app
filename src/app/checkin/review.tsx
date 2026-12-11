@@ -5,6 +5,7 @@ import { FlavorWheel } from '@/components/FlavorWheel';
 import { Bar, Button, Card, Chip, Field, Icon, IconButton, Row, Screen, SectionTitle, Segmented } from '@/components/ui';
 import { localized, useI18n } from '@/i18n';
 import { reviewTotal, SCORE_MAX, useCheckinDraft } from '@/lib/checkinDraft';
+import { suggestFlavor } from '@/lib/api';
 import { useFlavors } from '@/lib/flavors';
 import { scoreToRating } from '@/lib/format';
 import { colors, fonts, space, type } from '@/lib/theme';
@@ -94,6 +95,8 @@ export default function FullReview() {
           </Card>
         ) : <Text style={type.caption}>{t('review.tapFamily')}</Text>}
 
+        <SuggestNote family={family} />
+
         {picksHere.length > 0 ? (
           <Card style={{ gap: space.md }}>
             <Text style={type.label}>{t('review.picked')}</Text>
@@ -162,5 +165,35 @@ function Level({ label, value, onChange }: { label: string; value: number | null
         ))}
       </View>
     </View>
+  );
+}
+
+/** Lets the user propose a note that is not on the wheel; moderators review it. */
+function SuggestNote({ family }: { family: string | null }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [label, setLabel] = useState('');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  if (!open) return <Button label={t('review.suggestNote')} variant="ghost" small onPress={() => { setOpen(true); setState('idle'); }} />;
+  async function send() {
+    setState('sending');
+    try {
+      await suggestFlavor(label, family);
+      setLabel('');
+      setState('sent');
+    } catch {
+      setState('error');
+    }
+  }
+  return (
+    <Card style={{ gap: space.sm }}>
+      <Field label={t('review.suggestNote')} value={label} onChangeText={setLabel} maxLength={40} placeholder={t('review.suggestPlaceholder')} />
+      {state === 'sent' ? <Text style={type.caption}>{t('review.suggestSent')}</Text> : null}
+      {state === 'error' ? <Text style={type.caption}>{t('common.error')}</Text> : null}
+      <Row>
+        <Button label={t('review.suggestSend')} small style={{ flex: 1 }} loading={state === 'sending'} disabled={label.trim().length < 2} onPress={send} />
+        <Button label={t('common.cancel')} small variant="secondary" style={{ flex: 1 }} onPress={() => setOpen(false)} />
+      </Row>
+    </Card>
   );
 }

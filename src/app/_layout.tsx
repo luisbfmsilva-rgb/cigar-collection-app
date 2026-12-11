@@ -159,12 +159,14 @@ function RootNavigator() {
         <Stack.Screen name="humidor/reading" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="humidor/item" options={{ title: '' }} />
         <Stack.Screen name="humidor/movement" options={{ title: '', presentation: 'modal' }} />
+        <Stack.Screen name="humidor/move" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="humidor/boveda" options={{ title: '' }} />
         <Stack.Screen name="profile/edit" options={{ title: '' }} />
         <Stack.Screen name="profile/followers" options={{ title: '' }} />
         <Stack.Screen name="creator/apply" options={{ title: '' }} />
         <Stack.Screen name="creator/link" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="settings" options={{ title: '' }} />
+        <Stack.Screen name="points" options={{ title: '' }} />
         <Stack.Screen name="paywall" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="report" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="admin" options={{ title: '' }} />

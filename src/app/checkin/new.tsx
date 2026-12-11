@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { CutPlanEditor } from '@/components/CutPlanEditor';
 import { OptionPicker } from '@/components/OptionPicker';
 import { StockChoice, StockSourceModal } from '@/components/StockSourceModal';
 import { Button, Card, Chip, ErrorText, Field, Icon, IconName, Pill, RatingInput, Row, Screen, Segmented } from '@/components/ui';
@@ -11,7 +12,7 @@ import { createCheckin, humidorStockForCigar, myClubs, updateCheckin } from '@/l
 import { minutesBetween, reviewTotal, useCheckinDraft } from '@/lib/checkinDraft';
 import { cigarTitle, scoreToRating } from '@/lib/format';
 import { startSmokingReminders, stopSmokingReminders } from '@/lib/reminders';
-import { CUTS, LIGHTS } from '@/lib/smokeOptions';
+import { LIGHTS } from '@/lib/smokeOptions';
 import { colors, fonts, radius, space, TOUCH, type } from '@/lib/theme';
 import type { Visibility } from '@/lib/types';
 import { errorMessage, useAsync } from '@/lib/useAsync';
@@ -118,7 +119,7 @@ export default function NewCheckin() {
         strength: draft.strength, body: draft.body, duration, flavors: draft.flavors,
         clubId: draft.clubId,
         stock: !draft.editingId && stock.kind === 'humidor' ? { humidorId: stock.humidorId, itemId: stock.itemId } : null,
-        coldFlow: draft.coldFlow, coldNote: draft.coldNote, cutType: draft.cutType, lightMethod: draft.lightMethod,
+        coldFlow: draft.coldFlow, coldNote: draft.coldNote, cutPlan: draft.cutPlan, lightMethod: draft.lightMethod,
       };
       let id: string;
       if (draft.editingId) {
@@ -163,7 +164,7 @@ export default function NewCheckin() {
 
         <Card style={{ gap: space.md }}>
           <Row><Icon name="cut-outline" size={20} color={colors.accent} /><Text style={type.label}>{t('taste.cutLight')}</Text></Row>
-          <OptionPicker title={t('taste.cut')} options={CUTS} value={draft.cutType} onChange={(cutType) => update({ cutType })} />
+          <CutPlanEditor value={draft.cutPlan} onChange={(cutPlan) => update({ cutPlan })} />
           <OptionPicker title={t('taste.light')} options={LIGHTS} value={draft.lightMethod} onChange={(lightMethod) => update({ lightMethod })} />
         </Card>
 

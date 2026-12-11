@@ -4,21 +4,50 @@ import { useState } from 'react';
 import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import { Avatar, Card, Icon, IconButton, Row } from '@/components/ui';
 import { useI18n } from '@/i18n';
-import { deleteClubPost, setToast, type ClubPostRow } from '@/lib/api';
+import { deleteClubPost, setToast, translatePost, type ClubPostRow } from '@/lib/api';
 import { timeAgo } from '@/lib/format';
 import { publicUrl } from '@/lib/supabase';
 import { colors, fonts, radius, space, type } from '@/lib/theme';
 import { parseVideo } from '@/lib/video';
 
 /** Long text is cut on screen (like Facebook) with a "see more" toggle. */
-export function ExpandableText({ text, lines = 6 }: { text: string; lines?: number }) {
-  const { t } = useI18n();
+const translations = new Map<string, string>();
+
+export function ExpandableText({ text, lines = 6, translate }: { text: string; lines?: number; translate?: { kind: 'club_post' | 'super_post'; id: string } }) {
+  const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
   const [cut, setCut] = useState(false);
+  const key = translate ? `${translate.kind}:${translate.id}:${locale}` : '';
+  const [shown, setShown] = useState<string | null>(key ? translations.get(key) ?? null : null);
+  const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle');
+  const [translated, setTranslated] = useState(false);
+  async function toggleTranslation() {
+    if (translated) { setTranslated(false); return; }
+    if (shown) { setTranslated(true); return; }
+    if (!translate) return;
+    setState('busy');
+    try {
+      const out = await translatePost(translate.kind, translate.id, locale);
+      translations.set(key, out);
+      setShown(out);
+      setTranslated(true);
+      setState('idle');
+    } catch {
+      setState('error');
+    }
+  }
+  const body = translated && shown ? shown : text;
   return (
     <View>
       <Text style={type.body} numberOfLines={open ? undefined : lines}
-        onTextLayout={(e) => { if (!open && e.nativeEvent.lines.length >= lines && text.length > 120) setCut(true); }}>{text}</Text>
+        onTextLayout={(e) => { if (!open && e.nativeEvent.lines.length >= lines && body.length > 120) setCut(true); }}>{body}</Text>
+      {translate ? (
+        <Pressable onPress={toggleTranslation} accessibilityRole="button" disabled={state === 'busy'} style={{ minHeight: 32, justifyContent: 'center' }}>
+          <Text style={[type.caption, { color: state === 'error' ? colors.danger : colors.accent, fontFamily: fonts.semibold }]}>
+            {state === 'busy' ? t('post.translating') : state === 'error' ? t('post.translateFailed') : translated ? t('post.showOriginal') : t('post.translate')}
+          </Text>
+        </Pressable>
+      ) : null}
       {cut || open ? (
         <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" style={{ minHeight: 32, justifyContent: 'center' }}>
           <Text style={[type.caption, { color: colors.accent, fontFamily: fonts.semibold }]}>{open ? t('post.seeLess') : t('post.seeMore')}</Text>
@@ -73,7 +102,7 @@ export function PostCard({ post, mine, detail, onChanged }: { post: ClubPostRow;
         </Pressable>
         <IconButton icon="ellipsis-horizontal" label={t('common.more')} color={colors.textMuted} onPress={more} />
       </Row>
-      {post.body ? (detail ? <Text style={type.body}>{post.body}</Text> : <ExpandableText text={post.body} />) : null}
+      {post.body ? (detail ? <ExpandableText text={post.body} lines={1000} translate={{ kind: 'club_post', id: post.id }} /> : <ExpandableText text={post.body} translate={{ kind: 'club_post', id: post.id }} />) : null}
       {post.photo_path ? <Image source={{ uri: publicUrl('checkin-photos', post.photo_path) }} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md }} contentFit="cover" /> : null}
       {post.video_url ? <VideoCard url={post.video_url} /> : null}
       <Row gap={space.lg}>

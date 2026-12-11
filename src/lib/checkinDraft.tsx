@@ -28,8 +28,8 @@ export type CheckinDraft = {
   /** Cold draw ("fumada a frio"): resistance and a note; the aromas go in `flavors` with third = 4. */
   coldFlow: 'tight' | 'ideal' | 'loose' | null;
   coldNote: string;
-  /** Preset code (see lib/smokeOptions) or whatever the user typed. */
-  cutType: string;
+  /** One entry per cut made during the smoke. `thirds` empty = the whole cigar. `cut` is a preset code (lib/smokeOptions) or typed text. */
+  cutPlan: { thirds: number[]; cut: string }[];
   lightMethod: string;
   /** When the cigar was lit / put out (ms since epoch). Duration is filled from these but stays editable. */
   startedAt: number | null;
@@ -43,7 +43,7 @@ export type CheckinDraft = {
 const empty = (): CheckinDraft => ({
   cigar: null, rating: null, note: '', photos: [], venue: null, eventTitle: '', atHome: false, pairings: [],
   music: null, visibility: 'public', scores: {}, strength: null, body: null, duration: null, flavors: [],
-  clubId: null, stock: { kind: 'unset', humidorId: null, itemId: null }, coldFlow: null, coldNote: '', cutType: '', lightMethod: '',
+  clubId: null, stock: { kind: 'unset', humidorId: null, itemId: null }, coldFlow: null, coldNote: '', cutPlan: [{ thirds: [], cut: '' }], lightMethod: '',
   startedAt: null, endedAt: null, editingId: null, keptPhotos: 0,
 });
 

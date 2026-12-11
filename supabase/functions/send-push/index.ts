@@ -1,4 +1,4 @@
-// Sends push notifications when someone you follow publishes. Called by two Database Webhooks (INSERT on `checkins` and on `super_posts`).
+// Sends push notifications when someone you follow publishes. Called by three Database Webhooks (INSERT on `checkins`, `super_posts` and `cigar_changes`).
 // Secrets: WEBHOOK_SECRET (any long random text; the same value goes in the webhook header `x-webhook-secret`).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -16,6 +16,31 @@ Deno.serve(async (req) => {
   const rec = payload.record;
   const table: string = payload.table;
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+
+  // Cigar added or edited: tell the moderators (admins), except the person who made the change.
+  if (table === 'cigar_changes') {
+    const { data: cigar } = await db.from('cigars').select('line, vitola, brand:brands(name)').eq('id', rec.cigar_id).maybeSingle();
+    const name = [(cigar?.brand as { name?: string } | null)?.name, cigar?.line, cigar?.vitola].filter(Boolean).join(' ');
+    const { data: admins } = await db.from('profiles').select('id, locale').eq('is_admin', true).neq('id', rec.changed_by ?? '00000000-0000-0000-0000-000000000000');
+    if (!admins?.length) return new Response('no moderators');
+    const { data: toks } = await db.from('push_tokens').select('token, user_id').in('user_id', admins.map((a) => a.id));
+    const loc = new Map(admins.map((a) => [a.id, (a.locale ?? 'en') as Loc]));
+    const MOD: Record<Loc, { added: string; edited: string }> = {
+      en: { added: 'New cigar to review', edited: 'Cigar edited' },
+      pt: { added: 'Charuto novo para revisar', edited: 'Charuto editado' },
+      es: { added: 'Puro nuevo para revisar', edited: 'Puro editado' },
+    };
+    const msgs = (toks ?? []).map((tk) => ({
+      to: tk.token, sound: 'default', channelId: 'social', data: { url: '/admin' },
+      title: MOD[loc.get(tk.user_id) ?? 'en'][rec.kind === 'added' ? 'added' : 'edited'], body: name || undefined,
+    }));
+    for (let i = 0; i < msgs.length; i += 100) {
+      await fetch('https://exp.host/--/api/v2/push/send', {
+        method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(msgs.slice(i, i + 100)),
+      }).catch(() => null);
+    }
+    return new Response(`moderators ${msgs.length}`);
+  }
 
   const { data: author } = await db.from('profiles').select('id, username, display_name, account_type, creator_status').eq('id', rec.user_id).single();
   if (!author) return new Response('no author');

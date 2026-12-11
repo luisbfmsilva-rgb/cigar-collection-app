@@ -113,7 +113,9 @@ const es: Strings = {
     event: 'Evento (opcional)', eventPlaceholder: 'ej.: Noche de lanzamiento', locationDenied: 'Permiso de ubicación denegado.',
     kinds: { shop: 'Tienda', lounge: 'Salón', bar: 'Bar', restaurant: 'Restaurante', other: 'Otro' },
   },
+  points: { title: 'Puntos', balance: 'Tu saldo', earn: 'Cómo ganar', shop: 'Canjear', history: 'Historial', none: 'Nada aquí todavía.', redeem: 'Canjear', redeemed: '¡Listo!', notEnough: 'Puntos insuficientes.', owned: 'Ya tienes esta insignia.', proMonths: '{{n}} mes de Pro', proUntil: 'Pro por puntos hasta {{date}}', perDay: 'hasta {{n}}/día', soon: 'El programa se está configurando. Pronto empezarán a contar los puntos.', cigar_added: 'Puro nuevo añadido', post: 'Publicación', checkin: 'Check-in', redeem_: 'Canje', adjust: 'Ajuste', open: 'Puntos y recompensas' },
   review: {
+    suggestNote: 'Sugerir una nota nueva', suggestPlaceholder: 'p. ej. Coco', suggestSend: 'Enviar sugerencia', suggestSent: '¡Gracias! Un moderador la revisará.',
     families: 'familias', outOf100: 'de 100', intensityHint: 'Toca las notas que percibes. Luego ajusta la intensidad de cada una abajo.', picked: 'Notas elegidas', light: 'Suave', medium: 'Media', strong: 'Fuerte',
     title: 'Reseña completa', thirds: ['Entero', '1er tercio', '2º tercio', '3er tercio', 'En frío'],
     flavors: 'Rueda de sabores', tapFamily: 'Toca una familia para elegir notas.', intensity: 'Intensidad',
@@ -140,6 +142,7 @@ const es: Strings = {
     notifTitle: 'Hora de cambiar la Boveda', notifBody: '{{name}}: el paquete de {{size}} g debe cambiarse.',
   },
   post: {
+    translate: 'Traducir', showOriginal: 'Ver original', translateFailed: 'No se pudo traducir esta publicación.', translating: 'Traduciendo…',
     new: 'Nueva publicación', publish: 'Publicar', explain: 'Comparte una foto, un pensamiento o un enlace de video con la comunidad. Hasta 3 publicaciones al día.',
     placeholder: '¿Qué estás pensando?', camera: 'Cámara', gallery: 'Galería', videoLink: 'Enlace de video (YouTube o Vimeo)', videoInvalid: 'Solo se aceptan enlaces de YouTube o Vimeo.',
     limit: 'Alcanzaste el límite de 3 publicaciones de hoy. Vuelve mañana.', seeMore: 'Ver más', seeLess: 'Ver menos', watchVideo: 'Ver video', watchOn: 'Ver en {{site}}',
@@ -151,6 +154,7 @@ const es: Strings = {
   },
   notify: { title: 'Notificaciones', friends: 'Check-ins de quien sigo', creators: 'Posts de influencers y fabricantes que sigo', ready: 'Cigarros listos para fumar', smoking: 'Recordatorios mientras fumo (cada 30 min)' },
   stock: {
+    moveTitle: 'Mover a otro humidor', moveDest: 'Mover a', moveQty: 'Cuántos', moveRest: 'Días para estabilizar antes de fumar', moveRestHint: 'Empieza a contar hoy. 0 = listo de inmediato.', moveConfirm: 'Mover', moveNoOther: 'Crea otro humidor primero.',
     movements: 'Movimientos', noMovements: 'Aún no hay movimientos.', newMovement: 'Nuevo movimiento', editMovement: 'Editar movimiento',
     in: 'Entrada', out: 'Salida', date: 'Fecha', quantity: 'Cantidad', reason: 'Motivo (opcional)',
     reasonPlaceholder: 'p. ej.: lo llevé de viaje, lo devolví a un amigo',
@@ -172,6 +176,7 @@ const es: Strings = {
     cold: 'En frío', coldTitle: 'Cata en frío', coldHint: 'Antes de encender: aromas del pie y cómo se siente el tiro.',
     coldFlowLabel: 'Tiro en frío', coldFlow: { tight: 'Apretado', ideal: 'Ideal', loose: 'Suelto' },
     coldNote: 'Notas de la cata en frío', pairingThirdsHint: 'Opcional. Puedes marcar más de uno.', pairingThirds: '¿En qué tercio lo tomaste?',
+    cutN: 'Corte {{n}}', cutThirds: '¿En qué tercios se usó?', addCut: 'Otro corte durante la fumada', removeCut: 'Quitar este corte',
     pairedIn: 'Maridaje', thirdsShort: ['', '1er', '2º', '3er'],
   },
   remind: {
@@ -180,6 +185,7 @@ const es: Strings = {
     smokingTitle: 'Fumando desde hace {{time}}', smokingBody: 'Llevas {{time}} fumando {{name}}. ¿Qué te parece?',
   },
   humidor: {
+    currency: 'Moneda de este humidor',
     editHumidor: 'Editar o eliminar humidor',
     capacityHint: 'Cuántos puros caben. La recomendación de Boveda usa este número.',
     noHumidor: 'Crea tu primer humidor para controlar stock, añejamiento y humedad.', sensorSoon: 'Los higrómetros Wi-Fi llegarán en una próxima actualización.', wishlistEmpty: 'Toca el corazón en la página de un puro para añadirlo aquí.', history: 'Lecturas recientes', viewCigar: 'Ver página del puro',
@@ -236,6 +242,7 @@ const es: Strings = {
     sent: 'Gracias. Nuestro equipo lo revisará.', blockConfirm: '¿Bloquear a esta persona? No se verán entre ustedes.',
   },
   admin: {
+    changes: 'Cambios', notes: 'Notas', points: 'Puntos', changeAdded: 'Añadido', changeEdited: 'Editado', seen: 'Visto', changedFields: { brand: 'marca', line: 'línea', vitola: 'vitola', size: 'tamaño', blend: 'blend', country: 'país', strength: 'fuerza', status: 'estado', barcodes: 'códigos de barras', image: 'imagen' }, acceptIn: 'Aceptar en:', pointsRules: 'Puntos por acción', pointsShop: 'Tienda', pointsCap: 'Límite diario', pointsActive: 'Activa', pointsCost: 'Costo (puntos)', pointsHint: 'No se otorga nada hasta que la regla esté activa y tenga puntos mayores que cero.',
     accounts: 'Solicitudes de cuenta', edits: 'Correcciones del catálogo', linkBrands: 'Marcas que administrará esta cuenta', searchBrand: 'Buscar marca', now: 'Actual', proposed: 'Propuesto', by: 'por @{{user}}', reviewNote: 'Nota',
     title: 'Moderación', cigars: 'Puros por aprobar', creators: 'Solicitudes de creador', reports: 'Denuncias',
     approve: 'Aprobar', reject: 'Rechazar', dismiss: 'Descartar', removeContent: 'Quitar contenido', none: 'Todo al día.',

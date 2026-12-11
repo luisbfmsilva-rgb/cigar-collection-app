@@ -4,6 +4,7 @@ import { Alert, Text, View } from 'react-native';
 import { Button, Chip, ErrorText, Field, Row, Screen } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { createHumidor, deleteHumidor, myHumidors, updateHumidor } from '@/lib/api';
+import { CURRENCIES } from '@/lib/currency';
 import { space, type } from '@/lib/theme';
 import { HUMIDOR_KINDS, HumidorKind } from '@/lib/types';
 import { errorMessage } from '@/lib/useAsync';
@@ -18,6 +19,7 @@ export default function HumidorForm() {
   const [capacity, setCapacity] = useState('');
   const [min, setMin] = useState('65');
   const [max, setMax] = useState('70');
+  const [currency, setCurrency] = useState<string>('USD');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,6 +30,7 @@ export default function HumidorForm() {
       if (!h) return;
       setName(h.name);
       setKind(h.kind);
+      setCurrency(h.currency ?? 'USD');
       setCapacity(h.capacity ? String(h.capacity) : '');
       setMin(String(Number(h.target_rh_min)));
       setMax(String(Number(h.target_rh_max)));
@@ -41,7 +44,7 @@ export default function HumidorForm() {
     setBusy(true);
     setError(null);
     try {
-      const data = { name: name.trim(), kind, capacity: capacity ? Number(capacity) : null, target_rh_min: minN, target_rh_max: maxN };
+      const data = { name: name.trim(), kind, capacity: capacity ? Number(capacity) : null, target_rh_min: minN, target_rh_max: maxN, currency };
       if (id) await updateHumidor(id, data);
       else await createHumidor(data);
       router.back();
@@ -71,6 +74,12 @@ export default function HumidorForm() {
           <Text style={type.label}>{t('humidor.kind')}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {HUMIDOR_KINDS.map((k) => <Chip key={k} label={s.humidor.kinds[k]} selected={kind === k} onPress={() => setKind(k)} />)}
+          </View>
+        </View>
+        <View style={{ gap: 6 }}>
+          <Text style={type.label}>{t('humidor.currency')}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {CURRENCIES.map((c) => <Chip key={c} label={c} selected={currency === c} onPress={() => setCurrency(c)} />)}
           </View>
         </View>
         <Field label={t('humidor.capacity')} hint={t('humidor.capacityHint')} value={capacity} onChangeText={(v) => setCapacity(v.replace(/\D/g, ''))} keyboardType="number-pad" />
