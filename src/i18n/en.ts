@@ -150,7 +150,7 @@ const en = {
     explain: 'One highlighted post per day. Everyone who follows you sees it at the top of their feed and gets a notification.',
     addPhoto: 'Add a photo', used: "You've already used today's Super Post. Come back tomorrow.", notAllowed: 'Only verified influencers and manufacturers can publish Super Posts.',
   },
-  notify: { title: 'Notifications', friends: 'Check-ins from people I follow', creators: 'Posts from influencers and manufacturers I follow', ready: 'Cigars ready to smoke', smoking: 'Reminders while smoking (every 30 min)' },
+  notify: { aging: 'Aging milestones (every 6 months)', title: 'Notifications', friends: 'Check-ins from people I follow', creators: 'Posts from influencers and manufacturers I follow', ready: 'Cigars ready to smoke', smoking: 'Reminders while smoking (every 30 min)' },
   stock: {
     search: 'Search brand or cigar in your humidors', searchNone: 'No cigar found in your humidors.', searchCount: '{lots} lot(s) · {total} cigar(s)', inHumidor: 'In {name} · open humidor',
     moveTitle: 'Move to another humidor', moveDest: 'Move to', moveQty: 'How many', moveRest: 'Days to stabilize before smoking', moveRestHint: 'Starts counting today. 0 = ready right away.', moveConfirm: 'Move', moveNoOther: 'Create another humidor first.',
@@ -179,6 +179,7 @@ const en = {
     pairedIn: 'Pairing', thirdsShort: ['', '1st', '2nd', '3rd'],
   },
   remind: {
+    agingTitle: 'Cigar aging milestone', agingOne: '{{name}} has aged {{age}} in {{humidor}}.', agingMany: '{{n}} cigars have aged {{age}} in {{humidor}}: {{names}}.', ageYears: '{{n}} year(s)', ageMonths: '{{n}} months',
     readyTitle: 'Cigar ready to smoke', readyOne: '{{name}} finished resting in {{humidor}}.',
     readyMany: '{{n}} cigars finished resting in {{humidor}}: {{names}}.',
     smokingTitle: 'Smoking for {{time}}', smokingBody: 'You have been smoking {{name}} for {{time}}. What do you think of it?',

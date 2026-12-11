@@ -153,7 +153,7 @@ const pt: Strings = {
     explain: 'Um post em destaque por dia. Todos que seguem você o veem no topo do feed e recebem uma notificação.',
     addPhoto: 'Adicionar foto', used: 'Você já usou o Super Post de hoje. Volte amanhã.', notAllowed: 'Só influenciadores verificados e fabricantes podem publicar Super Posts.',
   },
-  notify: { title: 'Notificações', friends: 'Check-ins de quem eu sigo', creators: 'Posts de influenciadores e fabricantes que eu sigo', ready: 'Charutos prontos para fumar', smoking: 'Lembretes durante a fumada (a cada 30 min)' },
+  notify: { aging: 'Envelhecimento dos charutos (a cada 6 meses)', title: 'Notificações', friends: 'Check-ins de quem eu sigo', creators: 'Posts de influenciadores e fabricantes que eu sigo', ready: 'Charutos prontos para fumar', smoking: 'Lembretes durante a fumada (a cada 30 min)' },
   stock: {
     search: 'Buscar marca ou charuto nos seus umidores', searchNone: 'Nenhum charuto encontrado nos seus umidores.', searchCount: '{lots} lote(s) · {total} charuto(s)', inHumidor: 'No umidor {name} · abrir umidor',
     moveTitle: 'Mover para outro umidor', moveDest: 'Mover para', moveQty: 'Quantos', moveRest: 'Dias para estabilizar antes de fumar', moveRestHint: 'Começa a contar hoje. 0 = pronto na hora.', moveConfirm: 'Mover', moveNoOther: 'Crie outro umidor primeiro.',
@@ -182,6 +182,7 @@ const pt: Strings = {
     pairedIn: 'Harmonização', thirdsShort: ['', '1º', '2º', '3º'],
   },
   remind: {
+    agingTitle: 'Marco de envelhecimento', agingOne: '{{name}} completou {{age}} de guarda em {{humidor}}.', agingMany: '{{n}} charutos completaram {{age}} de guarda em {{humidor}}: {{names}}.', ageYears: '{{n}} ano(s)', ageMonths: '{{n}} meses',
     readyTitle: 'Charuto pronto para fumar', readyOne: '{{name}} terminou o descanso no umidor {{humidor}}.',
     readyMany: '{{n}} charutos terminaram o descanso no umidor {{humidor}}: {{names}}.',
     smokingTitle: 'Fumando há {{time}}', smokingBody: 'Você está fumando {{name}} há {{time}}. O que está achando?',

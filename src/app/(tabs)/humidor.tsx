@@ -8,7 +8,7 @@ import { Button, Card, Chip, Empty, Field, IconButton, Loading, Pill, Row, Scree
 import { useI18n } from '@/i18n';
 import { humidorValue, restDaysLeft } from '@/lib/humidorMath';
 import { shareCsv } from '@/lib/humidorCsv';
-import { syncReadyReminders } from '@/lib/reminders';
+import { syncAgingReminders, syncReadyReminders } from '@/lib/reminders';
 import { allHumidorLots, bovedaPacks, humidorItems, myHumidors, myWishlist, readings } from '@/lib/api';
 import { coverage, daysLeft, scheduleBovedaReminders } from '@/lib/boveda';
 import { cigarTitle, storedFor, timeAgo } from '@/lib/format';
@@ -86,7 +86,7 @@ function HumidorBody({ humidor, tab, setTab, onReload }: { humidor: Humidor; tab
   const value = humidorValue(items.data ?? []);
   const [showValue, setShowValue] = useState(false);
   useEffect(() => {
-    if (items.data) syncReadyReminders(t).catch(() => {});
+    if (items.data) { syncReadyReminders(t).catch(() => {}); syncAgingReminders(t).catch(() => {}); }
   }, [items.data, t]);
   const money = (n: number) => formatMoney(n, humidor.currency, locale);
 

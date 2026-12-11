@@ -152,7 +152,7 @@ const es: Strings = {
     explain: 'Un post destacado por día. Quienes te siguen lo ven arriba en su feed y reciben una notificación.',
     addPhoto: 'Añadir foto', used: 'Ya usaste el Super Post de hoy. Vuelve mañana.', notAllowed: 'Solo influencers verificados y fabricantes pueden publicar Super Posts.',
   },
-  notify: { title: 'Notificaciones', friends: 'Check-ins de quien sigo', creators: 'Posts de influencers y fabricantes que sigo', ready: 'Cigarros listos para fumar', smoking: 'Recordatorios mientras fumo (cada 30 min)' },
+  notify: { aging: 'Añejamiento de los puros (cada 6 meses)', title: 'Notificaciones', friends: 'Check-ins de quien sigo', creators: 'Posts de influencers y fabricantes que sigo', ready: 'Cigarros listos para fumar', smoking: 'Recordatorios mientras fumo (cada 30 min)' },
   stock: {
     search: 'Buscar marca o puro en tus humidores', searchNone: 'No se encontró ningún puro en tus humidores.', searchCount: '{lots} lote(s) · {total} puro(s)', inHumidor: 'En {name} · abrir humidor',
     moveTitle: 'Mover a otro humidor', moveDest: 'Mover a', moveQty: 'Cuántos', moveRest: 'Días para estabilizar antes de fumar', moveRestHint: 'Empieza a contar hoy. 0 = listo de inmediato.', moveConfirm: 'Mover', moveNoOther: 'Crea otro humidor primero.',
@@ -181,6 +181,7 @@ const es: Strings = {
     pairedIn: 'Maridaje', thirdsShort: ['', '1er', '2º', '3er'],
   },
   remind: {
+    agingTitle: 'Hito de añejamiento', agingOne: '{{name}} cumplió {{age}} de guarda en {{humidor}}.', agingMany: '{{n}} puros cumplieron {{age}} de guarda en {{humidor}}: {{names}}.', ageYears: '{{n}} año(s)', ageMonths: '{{n}} meses',
     readyTitle: 'Cigarro listo para fumar', readyOne: '{{name}} terminó su reposo en {{humidor}}.',
     readyMany: '{{n}} cigarros terminaron su reposo en {{humidor}}: {{names}}.',
     smokingTitle: 'Fumando desde hace {{time}}', smokingBody: 'Llevas {{time}} fumando {{name}}. ¿Qué te parece?',

@@ -13,7 +13,7 @@ import { registerForPush } from '@/lib/push';
 import { startPurchases, stopPurchases } from '@/lib/purchases';
 import { Logo } from '@/components/Logo';
 import { setupNotifications } from '@/lib/boveda';
-import { syncReadyReminders } from '@/lib/reminders';
+import { syncAgingReminders, syncReadyReminders } from '@/lib/reminders';
 
 setupNotifications();
 import { Text, View } from 'react-native';
@@ -77,7 +77,7 @@ function RootNavigator() {
 
   // Push notifications: register this device, and open the post when a notification is tapped.
   useEffect(() => {
-    if (profile?.id) { registerForPush(profile.id); startPurchases(profile.id); syncReadyReminders(t); } else stopPurchases();
+    if (profile?.id) { registerForPush(profile.id); startPurchases(profile.id); syncReadyReminders(t); syncAgingReminders(t); } else stopPurchases();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id]);
   useEffect(() => {

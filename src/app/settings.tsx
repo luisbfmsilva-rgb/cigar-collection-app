@@ -8,7 +8,7 @@ import { Button, Icon, IconName, Screen, SectionTitle } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { deleteMyAccount, myBlocks, myPlan, setBlock, updateProfile } from '@/lib/api';
 import { useAuth, useMe } from '@/lib/auth';
-import { reminderEnabled, setReminderEnabled, syncReadyReminders } from '@/lib/reminders';
+import { reminderEnabled, setReminderEnabled, syncAgingReminders, syncReadyReminders } from '@/lib/reminders';
 import { colors, fonts, space, type } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 
@@ -20,6 +20,7 @@ const LEGAL = {
 export default function Settings() {
   const { t } = useI18n();
   const [readyOn, setReadyOn] = useState(() => reminderEnabled('ready'));
+  const [agingOn, setAgingOn] = useState(() => reminderEnabled('aging'));
   const [smokingOn, setSmokingOn] = useState(() => reminderEnabled('smoking'));
   const router = useRouter();
   const me = useMe();
@@ -45,6 +46,7 @@ export default function Settings() {
         <SectionTitle title={t('notify.title')} />
         <ToggleRow label={t('notify.friends')} value={me.notify_friends} onChange={(v) => updateProfile({ notify_friends: v }).then(refreshProfile).catch(() => {})} />
         <ToggleRow label={t('notify.ready')} value={readyOn} onChange={(v) => { setReminderEnabled('ready', v); setReadyOn(v); syncReadyReminders(t).catch(() => {}); }} />
+        <ToggleRow label={t('notify.aging')} value={agingOn} onChange={(v) => { setReminderEnabled('aging', v); setAgingOn(v); syncAgingReminders(t).catch(() => {}); }} />
         <ToggleRow label={t('notify.smoking')} value={smokingOn} onChange={(v) => { setReminderEnabled('smoking', v); setSmokingOn(v); }} />
         <ToggleRow label={t('notify.creators')} value={me.notify_creators} onChange={(v) => updateProfile({ notify_creators: v }).then(refreshProfile).catch(() => {})} />
 

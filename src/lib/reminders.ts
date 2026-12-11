@@ -6,7 +6,7 @@ import { readyDate } from './humidorMath';
 
 type T = (path: string, params?: Record<string, string | number>) => string;
 
-export type ReminderKind = 'ready' | 'smoking';
+export type ReminderKind = 'ready' | 'smoking' | 'aging';
 const PREF_KEY = (k: ReminderKind) => `longash.remind.${k}`;
 
 /** Reminders are on unless the user turned them off in Settings. */
@@ -27,6 +27,7 @@ async function allowed() {
 async function ensureChannels() {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync('ready', { name: 'Ready to smoke', importance: Notifications.AndroidImportance.DEFAULT });
+  await Notifications.setNotificationChannelAsync('aging', { name: 'Aging milestones', importance: Notifications.AndroidImportance.DEFAULT });
   await Notifications.setNotificationChannelAsync('smoking', { name: 'While smoking', importance: Notifications.AndroidImportance.DEFAULT });
 }
 
@@ -61,7 +62,7 @@ export async function syncReadyReminders(t: T) {
       groups.set(key, g);
     }
     // iOS keeps at most 64 scheduled notifications for the whole app; leave room for Boveda and smoking reminders.
-    const next = [...groups.values()].sort((a, b) => a.when.getTime() - b.when.getTime()).slice(0, 40);
+    const next = [...groups.values()].sort((a, b) => a.when.getTime() - b.when.getTime()).slice(0, 30);
     for (const g of next) {
       const body = g.names.length === 1
         ? t('remind.readyOne', { name: g.names[0], humidor: g.humidor })
@@ -73,6 +74,56 @@ export async function syncReadyReminders(t: T) {
     }
   } catch {
     // reminders are a convenience; the humidor still shows what is ready
+  }
+}
+
+/** Months a cigar has aged since it was bought, on the day of its next 6-month milestone (6, 12, 18...). */
+function agingMilestone(acquiredOn: string, now: Date) {
+  const start = new Date(`${acquiredOn}T09:00:00`);
+  for (let m = 6; m <= 240; m += 6) {
+    const d = new Date(start);
+    d.setMonth(d.getMonth() + m);
+    if (d.getTime() > now.getTime()) return { months: m, when: d };
+  }
+  return null;
+}
+
+/**
+ * One notification per humidor and day for the next 6-month aging milestones of the cigars in stock
+ * ("your Padron 1964 has aged 1 year in Humidor A"). Replaces what was scheduled before; safe to call often.
+ */
+export async function syncAgingReminders(t: T) {
+  try {
+    if (Platform.OS === 'web') return;
+    if (!reminderEnabled('aging')) { await cancelKind('aging'); return; }
+    if (!(await allowed())) return;
+    await ensureChannels();
+    await cancelKind('aging');
+    const now = new Date();
+    const groups = new Map<string, { when: Date; months: number; humidor: string; names: string[] }>();
+    for (const l of await readyLots()) {
+      const next = agingMilestone(l.acquired_on, now);
+      if (!next) continue;
+      const key = `${l.humidor_id}|${next.when.toDateString()}|${next.months}`;
+      const name = l.cigar ? cigarTitle({ brand_name: l.cigar.brand?.name, line: l.cigar.line }) : '—';
+      const g = groups.get(key) ?? { when: next.when, months: next.months, humidor: l.humidor.name, names: [] };
+      if (!g.names.includes(name)) g.names.push(name);
+      groups.set(key, g);
+    }
+    // keep within the 64 notifications iOS allows (ready 30, Boveda, smoking 8)
+    const next = [...groups.values()].sort((a, b) => a.when.getTime() - b.when.getTime()).slice(0, 12);
+    for (const g of next) {
+      const age = g.months % 12 === 0 ? t('remind.ageYears', { n: g.months / 12 }) : t('remind.ageMonths', { n: g.months });
+      const body = g.names.length === 1
+        ? t('remind.agingOne', { name: g.names[0], humidor: g.humidor, age })
+        : t('remind.agingMany', { n: g.names.length, humidor: g.humidor, age, names: g.names.slice(0, 3).join(', ') + (g.names.length > 3 ? '…' : '') });
+      await Notifications.scheduleNotificationAsync({
+        content: { title: t('remind.agingTitle'), body, data: { kind: 'aging', url: '/humidor' } },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: g.when, channelId: 'aging' },
+      });
+    }
+  } catch {
+    // optional
   }
 }
 
